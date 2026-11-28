@@ -29,8 +29,14 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 115%,#6a2178 0,#
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--edge);font-size:13px;padding:10px;margin-top:8px}
 .lab{font-weight:900;font-size:13px;color:var(--cyan);margin-bottom:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:8px 12px;border-radius:999px;border:2px solid var(--edge);background:#1b1040;color:var(--ink);font:800 12px Nunito,sans-serif;cursor:pointer}
-.chip.on{background:var(--cyan);color:#150d2e;border-color:var(--cyan);box-shadow:0 0 14px rgba(56,225,255,.5)}
+.chip{position:relative;isolation:isolate;overflow:hidden;padding:9px 14px;border-radius:13px;border:1px solid rgba(147,130,226,.55);background:linear-gradient(145deg,rgba(53,39,104,.96),rgba(24,15,57,.98));color:var(--ink);font:900 12px Nunito,sans-serif;letter-spacing:.35px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #100927;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.chip::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.12) 48%,transparent 72%);transform:translateX(-120%);transition:transform .45s ease}
+.chip:hover::before,.chip:focus-visible::before{transform:translateX(120%)}
+.chip:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 5px 14px rgba(56,225,255,.18),inset 0 1px 0 rgba(255,255,255,.16)}
+.chip:active{transform:translateY(1px) scale(.97);box-shadow:0 1px 0 #100927}
+.chip:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.chip.on{background:linear-gradient(135deg,#38e1ff,#5df2a6);color:#10132e;border:1px solid #9bfff0;box-shadow:0 0 0 2px rgba(56,225,255,.16),0 5px 18px rgba(56,225,255,.28),inset 0 1px 0 rgba(255,255,255,.65);transform:translateY(-2px)}
+.chip.on::after{content:'✓';display:inline-grid;place-items:center;margin-left:7px;width:15px;height:15px;border-radius:50%;background:rgba(16,19,46,.16);font-size:10px}
 .name{width:100%;padding:12px;border-radius:14px;border:2px solid var(--edge);background:#1b1040;color:var(--ink);font:800 14px Nunito,sans-serif;outline:0}
 .name:focus{border-color:var(--cyan)}
 details{background:#1b1040;border:2px solid var(--edge);border-radius:14px;padding:10px 12px}
@@ -168,7 +174,8 @@ function startSnake(){
   const st=$('#stage');cols=Math.max(10,(st.clientWidth-4)/B|0);rows=Math.max(12,(st.clientHeight-4)/B|0);
   cv.width=cols*B;cv.height=rows*B;
   const mx=cols>>1,my=rows>>1;
-  S={snake:[{x:mx-2,y:my},{x:mx-1,y:my},{x:mx,y:my}],dir:{x:1,y:0},q:[],food:null,pu:null,life:0,traps:[],buff:null,bt:0,score:0,ms:cfg.speed,over:0,pause:0};
+  const baseMs=cfg.mode==='Wrap'?Math.max(22,Math.round(cfg.speed*.8)):cfg.speed;
+  S={snake:[{x:mx-2,y:my},{x:mx-1,y:my},{x:mx,y:my}],dir:{x:1,y:0},q:[],food:null,pu:null,life:0,traps:[],buff:null,bt:0,score:0,ms:baseMs,over:0,pause:0};
   if(cfg.mode==='Trap')while(S.traps.length<5){const c=free();if(c.y!==my)S.traps.push(c)}
   spawn();hud();draw();loop();
 }
@@ -191,12 +198,12 @@ function tick(){
   const h=S.snake[S.snake.length-1];let n={x:h.x+S.dir.x,y:h.y+S.dir.y};
   if(cfg.mode==='Wrap'){n.x=(n.x+cols)%cols;n.y=(n.y+rows)%rows}
   else if(n.x<0||n.y<0||n.x>=cols||n.y>=rows)return over('You hit the wall.');
-  if(S.buff!=='ghost'&&S.snake.slice(1).some(s=>s.x===n.x&&s.y===n.y))return over('You ran into yourself.');
+  if(cfg.mode!=='Wrap'&&S.buff!=='ghost'&&S.snake.slice(1).some(s=>s.x===n.x&&s.y===n.y))return over('You ran into yourself.');
   if(cfg.mode==='Trap'&&S.traps.some(t=>t.x===n.x&&t.y===n.y))return over('You hit a spike trap.');
   S.snake.push(n);
   if(n.x===S.food.x&&n.y===S.food.y){
     let p=cfg.mode==='Trap'?2:1;if(S.buff==='doubler')p*=2;S.score+=p;unlock('bite');
-    const f=1+Math.floor(S.score/3)*.05,ms=Math.max(25,Math.floor(cfg.speed/f));
+    const f=1+Math.floor(S.score/3)*.05,base=cfg.mode==='Wrap'?Math.max(22,Math.round(cfg.speed*.8)):cfg.speed,ms=Math.max(22,Math.floor(base/f));
     spawn();if(ms!==S.ms){S.ms=ms;loop()}
   }else if(S.pu&&n.x===S.pu.x&&n.y===S.pu.y){
     S.buff=S.pu.t;S.bt=60;unlock('pu');
@@ -208,7 +215,7 @@ function tick(){
   store.set(AK,ach);hud();draw();
 }
 function hud(){
-  $('#sc').textContent=S.score;$('#sp').textContent=(cfg.speed/S.ms).toFixed(1)+'x';
+  $('#sc').textContent=S.score;const base=cfg.mode==='Wrap'?Math.max(22,Math.round(cfg.speed*.8)):cfg.speed;$('#sp').textContent=(base/S.ms).toFixed(1)+'x';
   $('#bf').textContent=S.buff?`${S.buff.toUpperCase()} ${Math.ceil(S.bt/10)}`:'NONE';
 }
 function dot(x,y,r,c,glow){cx.fillStyle=c;cx.shadowColor=c;cx.shadowBlur=glow||0;cx.beginPath();cx.arc(x*B+B/2,y*B+B/2,r,0,7);cx.fill();cx.shadowBlur=0}
