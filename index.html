@@ -27,9 +27,12 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 115%,#6a2178 0,#
 .btn{width:100%;padding:14px;border:0;border-radius:16px;background:var(--sun);color:#3a2300;font:400 16px Bungee,sans-serif;cursor:pointer;box-shadow:0 5px 0 #b57f00}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b57f00}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--edge);font-size:13px;padding:10px;margin-top:8px}
-.lab{font-weight:900;font-size:13px;color:var(--cyan);margin-bottom:6px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.chip{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border-radius:13px;border:1px solid rgba(147,130,226,.55);background:linear-gradient(145deg,rgba(53,39,104,.96),rgba(24,15,57,.98));color:var(--ink);font:900 14px Nunito,sans-serif;letter-spacing:.25px;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #100927;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+/* Snake setup: distinct arcade setting groups and generously spaced controls */
+#setup{gap:14px;padding:16px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+#setup>div{padding:11px 12px 13px;border:1px solid rgba(147,130,226,.22);border-radius:17px;background:linear-gradient(145deg,rgba(49,35,98,.42),rgba(20,13,48,.38));box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.lab{font-weight:900;font-size:13px;letter-spacing:.55px;color:var(--cyan);margin:0 0 11px 2px;text-shadow:0 0 12px rgba(56,225,255,.2)}
+.row{display:flex;flex-wrap:wrap;align-items:center;column-gap:13px;row-gap:12px;padding:1px 2px 3px}
+.chip{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:48px;padding:11px 19px;border-radius:15px;border:1px solid rgba(147,130,226,.55);background:linear-gradient(145deg,rgba(53,39,104,.96),rgba(24,15,57,.98));color:var(--ink);font:900 15px Nunito,sans-serif;letter-spacing:.25px;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 0 #100927;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
 .chip::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.12) 48%,transparent 72%);transform:translateX(-120%);transition:transform .45s ease}
 .chip:hover::before,.chip:focus-visible::before{transform:translateX(120%)}
 .chip:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 5px 14px rgba(56,225,255,.18),inset 0 1px 0 rgba(255,255,255,.16)}
@@ -68,6 +71,14 @@ canvas{display:block;touch-action:none}
 .cell.win{background:var(--pink);color:#fff;animation:pop .3s}.cell.safe{background:#1d6b55}.cell.boom{background:#8a1c3c;animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .modebar{display:flex;gap:8px;margin:2px 0 4px}.modebar .chip{flex:1}.mode-label{font-size:11px;color:var(--mute);font-weight:900;text-align:center;margin-bottom:2px}.ai-note{color:var(--cyan);font-size:12px;font-weight:800;text-align:center;min-height:18px}
+
+@media(max-width:420px){
+  #setup{gap:11px;padding:12px}
+  #setup>div{padding:10px 9px 12px}
+  .row{column-gap:9px;row-gap:10px}
+  .chip{min-height:45px;padding:10px 14px;font-size:14px}
+}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
