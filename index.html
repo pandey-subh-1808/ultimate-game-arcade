@@ -16,6 +16,8 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 115%,#6a2178 0,#
 .bar h1{flex:1;font:400 17px Bungee,sans-serif;letter-spacing:1px;color:var(--sun);text-shadow:0 0 12px rgba(255,201,60,.7);text-align:center}
 .ib{width:40px;height:40px;border-radius:12px;border:2px solid var(--edge);background:#1b1040;color:var(--ink);font-size:17px;cursor:pointer}
 .ib:active{transform:scale(.92)}
+#musicToggle{width:auto;min-width:70px;padding:0 9px;font-size:11px;font-weight:900;letter-spacing:.3px;color:var(--mint);border-color:rgba(93,242,166,.55);white-space:nowrap}
+#musicToggle[aria-pressed="false"]{color:var(--mute);border-color:var(--edge)}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px;gap:12px;overflow-y:auto}
 .hint{color:var(--mute);font-size:13px;font-weight:700;text-align:center}
 .card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:20px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
@@ -87,6 +89,7 @@ canvas{display:block;touch-action:none}
   <div class="bar">
     <button class="ib hidden" id="back" aria-label="Back to hub">🏠</button>
     <h1 id="ttl">ARCADE HUB</h1>
+    <button class="ib hidden" id="musicToggle" aria-label="Toggle Snake music" aria-pressed="true">♪ ON</button>
     <button class="ib hidden" id="pz" aria-label="Pause">⏸</button>
   </div>
 
@@ -133,8 +136,9 @@ function go(id,title,pause){
   $('#ttl').textContent=title;
   $('#back').classList.toggle('hidden',id==='hub');
   $('#pz').classList.toggle('hidden',!pause);
+  $('#musicToggle').classList.toggle('hidden',id!=='play'||cur!=='snake');
 }
-function home(){clearInterval(timer);clearTimeout(aiTimer);hideOv();cur=null;go('hub','ARCADE HUB');const b=lb()[0];$('#best').textContent=b?`Best: ${b.score} by ${b.name}`:'Eat, grow, don\'t crash'}
+function home(){clearInterval(timer);clearTimeout(aiTimer);stopSnakeMusic();hideOv();cur=null;go('hub','ARCADE HUB');const b=lb()[0];$('#best').textContent=b?`Best: ${b.score} by ${b.name}`:'Eat, grow, don\'t crash'}
 function hideOv(){$('#ov').classList.add('hidden')}
 function overlay(o){
   $('#ov').innerHTML=`<div class="ovc"><div class="ico">${o.ico}</div><h2>${o.t}</h2><p>${o.s}</p>${o.b||''}<button class="btn" id="ovp">${o.pl}</button><button class="btn ghost" id="ovq">Back to hub</button></div>`;
@@ -173,6 +177,60 @@ chips('r-speed',[{l:'Slow',v:120},{l:'Normal',v:80},{l:'Fast',v:55},{l:'Turbo',v
 chips('r-theme',THM,(x,i)=>cfg.theme=i,0);
 $('#go').onclick=startSnake;
 
+/* ---------- snake soundtrack: original 8-bit "Pixel Garden" ---------- */
+let snakeAudio=null,snakeMusicTimer=null,snakeMusicStep=0,musicEnabled=true,musicPaused=false;
+const snakeMelody=[659.25,783.99,987.77,783.99,587.33,659.25,880,659.25,523.25,659.25,783.99,659.25,587.33,493.88,587.33,659.25];
+const snakeBass=[130.81,146.83,110,123.47];
+function snakeNote(freq,type,duration,volume,when){
+  if(!snakeAudio||!musicEnabled||musicPaused||document.hidden)return;
+  const osc=snakeAudio.createOscillator(),gain=snakeAudio.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(.0001,when);
+  gain.gain.exponentialRampToValueAtTime(volume,when+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(gain);gain.connect(snakeAudio.destination);
+  osc.start(when);osc.stop(when+duration+.02);
+}
+function snakeMusicBeat(){
+  if(!snakeAudio||!musicEnabled||musicPaused||document.hidden)return;
+  const now=snakeAudio.currentTime+.015,step=snakeMusicStep%16;
+  if(step%2===0)snakeNote(snakeMelody[step], 'square', .105, .018, now);
+  if(step%4===0){
+    const bass=snakeBass[(step/4)%snakeBass.length];
+    snakeNote(bass,'triangle',.38,.055,now);
+    snakeNote(bass*2,'sine',.22,.012,now);
+  }
+  if(step%4===2)snakeNote(2400,'square',.025,.006,now);
+  snakeMusicStep++;
+}
+function startSnakeMusic(){
+  if(!musicEnabled)return;
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor)return;
+  if(!snakeAudio)snakeAudio=new AudioCtor();
+  if(snakeAudio.state==='suspended')snakeAudio.resume();
+  clearInterval(snakeMusicTimer);snakeMusicStep=0;musicPaused=false;
+  snakeMusicBeat();snakeMusicTimer=setInterval(snakeMusicBeat,135);
+}
+function stopSnakeMusic(){
+  clearInterval(snakeMusicTimer);snakeMusicTimer=null;musicPaused=false;
+  if(snakeAudio&&snakeAudio.state==='running')snakeAudio.suspend();
+}
+function syncMusicButton(){
+  const b=$('#musicToggle');b.textContent=musicEnabled?'♪ ON':'♪ OFF';
+  b.setAttribute('aria-pressed',String(musicEnabled));
+}
+$('#musicToggle').onclick=()=>{
+  musicEnabled=!musicEnabled;syncMusicButton();
+  if(!musicEnabled)stopSnakeMusic();
+  else if(cur==='snake'&&S&&!S.over&&!S.pause)startSnakeMusic();
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(snakeAudio&&snakeAudio.state==='running')snakeAudio.suspend()}
+  else if(musicEnabled&&cur==='snake'&&S&&!S.over&&!S.pause&&snakeAudio)snakeAudio.resume();
+});
+syncMusicButton();
+
 /* ---------- snake game ---------- */
 const B=20,cv=$('#cv'),cx=cv.getContext('2d');
 let cols,rows,S;
@@ -181,7 +239,7 @@ const FOOD={'#38e1ff':'#ffc93c','#ff4f8b':'#5df2a6','#5df2a6':'#ff4f8b','#ffc93c
 const occ=(x,y)=>S.snake.some(s=>s.x===x&&s.y===y)||S.traps.some(s=>s.x===x&&s.y===y)||(S.food&&S.food.x===x&&S.food.y===y)||(S.pu&&S.pu.x===x&&S.pu.y===y);
 function free(){let x,y,n=0;do{x=Math.random()*cols|0;y=Math.random()*rows|0}while(occ(x,y)&&++n<500);return{x,y}}
 function startSnake(){
-  go('play','SNAKE',1);hideOv();
+  go('play','SNAKE',1);hideOv();startSnakeMusic();
   const st=$('#stage');cols=Math.max(10,(st.clientWidth-4)/B|0);rows=Math.max(12,(st.clientHeight-4)/B|0);
   cv.width=cols*B;cv.height=rows*B;
   const mx=cols>>1,my=rows>>1;
@@ -251,7 +309,7 @@ function draw(){
   });
 }
 function over(reason){
-  S.over=1;clearInterval(timer);
+  S.over=1;clearInterval(timer);stopSnakeMusic();
   const name=($('#pname').value.trim()||'Player').slice(0,12),prev=lb()[0];
   let list=lb();
   if(S.score>0){list.push({name,score:S.score,mode:cfg.mode});list.sort((a,b)=>b.score-a.score);list=list.slice(0,10);store.set(LB,list)}
@@ -261,7 +319,7 @@ function over(reason){
 }
 $('#pz').onclick=()=>{
   if(cur!=='snake'||!S||S.over)return;
-  S.pause=1;overlay({ico:'⏸',t:'PAUSED',s:`Score: ${S.score}`,pl:'Resume',pf:()=>S.pause=0});
+  S.pause=1;musicPaused=true;stopSnakeMusic();overlay({ico:'⏸',t:'PAUSED',s:`Score: ${S.score}`,pl:'Resume',pf:()=>{S.pause=0;if(musicEnabled)startSnakeMusic()}});
 };
 
 /* ---------- tic-tac-toe shared ---------- */
