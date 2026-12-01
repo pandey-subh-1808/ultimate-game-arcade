@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chess Titans — Ultimate Arcade Hub</title>
+<title>Nostalgic Chess — Ultimate Arcade Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#061827;--panel:#122b40;--edge:#668ca8;--gold:#e8d7a0;--mint:#7fe7ed;--text:#f5f8fb;--muted:#b9cbd8;--board-light:#e8e3d1;--board-dark:#557b87;--frame:#8ca6b6}
@@ -207,15 +207,53 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
  }
  body[data-playmode="computer"] .records-card .howto{display:block}
 }
+
+/* Nostalgic Chess — full-viewport board-first interface */
+:root{--bg:#071522;--panel:#10283a;--edge:#66879a;--gold:#d9bd7b;--mint:#91dce0;--board-light:#e8e3d1;--board-dark:#557b87}
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{padding:0!important;display:block!important;background:radial-gradient(ellipse at 50% 44%,#173d55 0%,#0b2639 48%,#061522 100%)!important}
+.shell{width:100%!important;height:100dvh!important;min-height:0!important;max-width:none!important;margin:0!important;padding:clamp(8px,1.4vw,18px) clamp(10px,2vw,26px)!important;display:flex!important;flex-direction:column!important;gap:clamp(6px,1vh,12px)!important}
+header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!important;padding:0 clamp(2px,1vw,10px) 8px!important;border-bottom:1px solid #8fb5c833;gap:14px!important}
+.brand h1{font-size:clamp(22px,3vw,34px)!important;letter-spacing:.5px;margin:0!important}
+.eyebrow{font-size:9px!important;letter-spacing:2.4px!important}
+.tag{font-size:11px!important;color:#a9c1cf!important}
+.header-mark{color:#c7ac70;font-size:19px;letter-spacing:4px;opacity:.8}
+.layout{width:100%!important;flex:1 1 auto!important;height:auto!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;margin:0!important;gap:0!important}
+.game-column{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:clamp(7px,1.4vh,14px)!important;overflow:hidden!important}
+.board-wrap{width:min(calc(100dvh - 160px),calc(100vw - 42px))!important;height:min(calc(100dvh - 160px),calc(100vw - 42px))!important;max-width:none!important;max-height:none!important;flex:0 1 auto!important;aspect-ratio:1!important;margin:auto!important;padding:clamp(4px,.8vw,10px)!important;border-radius:clamp(12px,1.8vw,22px)!important;background:linear-gradient(145deg,#c5b184,#537c91 18%,#17374d 56%,#9bb5c0)!important;box-shadow:0 22px 70px #0009,inset 0 2px 4px #fff7,inset 0 -8px 18px #071a2b!important}
+.board,.three-stage{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1!important}
+.status{width:min(100%,900px)!important;flex:0 0 auto!important;margin:0!important;padding:8px 14px!important;min-height:36px!important;border:1px solid #7698a766!important;border-radius:12px!important;background:linear-gradient(110deg,#10283ddd,#091c2ddd)!important;box-shadow:0 8px 24px #0004!important;font-size:12px!important}
+.dot{background:#83d8c7!important;box-shadow:0 0 10px #83d8c7!important}
+.play-actions{width:min(100%,900px)!important;flex:0 0 auto!important;display:flex!important;justify-content:center!important;gap:8px!important;margin:0!important}
+.play-actions .action{min-width:112px!important;padding:9px 16px!important;border:1px solid #7897a477!important;border-radius:10px!important;background:linear-gradient(180deg,#1b3a50,#10273a)!important;color:#eaf3f6!important;font-size:12px!important;box-shadow:inset 0 1px #ffffff1c,0 4px 12px #0003!important}
+.play-actions .action.primary{background:linear-gradient(120deg,#a9854e,#e3ca8d)!important;color:#1b2024!important;border:0!important}
+.play-actions .action:disabled{opacity:.35!important}
+.back{border-radius:10px!important;padding:9px 13px!important}
+.compat-controls{display:none!important}
+@media(max-width:760px){
+ .shell{padding:7px 7px max(8px,env(safe-area-inset-bottom))!important;gap:5px!important}
+ header{min-height:40px!important;padding-bottom:5px!important;gap:8px!important}
+ .back{padding:7px 9px!important;font-size:10px!important}
+ .brand h1{font-size:clamp(18px,5vw,24px)!important}
+ .tag{display:none!important}
+ .header-mark{font-size:15px;letter-spacing:1px}
+ .game-column{gap:7px!important}
+ .board-wrap{width:min(calc(100dvh - 148px),calc(100vw - 14px))!important;height:min(calc(100dvh - 148px),calc(100vw - 14px))!important;padding:3px!important}
+ .status{width:100%!important;min-height:32px!important;padding:6px 9px!important;font-size:10px!important}
+ .play-actions{width:100%!important;gap:5px!important}
+ .play-actions .action{min-width:0!important;flex:1 1 0!important;padding:8px 4px!important;font-size:10px!important;white-space:nowrap}
+}
+@media(max-width:380px){.board-wrap{width:min(calc(100dvh - 142px),calc(100vw - 10px))!important;height:min(calc(100dvh - 142px),calc(100vw - 10px))!important}.header-mark{display:none}}
+@media(max-height:560px) and (min-width:761px){.shell{padding:5px 14px!important;gap:4px!important}header{min-height:34px!important;padding-bottom:3px!important}.brand h1{font-size:21px!important}.tag{display:none!important}.board-wrap{width:min(calc(100dvh - 112px),calc(100vw - 30px))!important;height:min(calc(100dvh - 112px),calc(100vw - 30px))!important}.game-column{gap:4px!important}.status{min-height:28px!important;padding:4px 10px!important}.play-actions .action{padding:6px 12px!important}}
 </style></head>
 <body><main class="shell">
-<header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
+<header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • RETRO COLLECTION</div><h1>Nostalgic Chess</h1><div class="tag">A classic match, brought back to life.</div></div><span class="header-mark">♜ &nbsp;♞ &nbsp;♜</span></header>
 
 <div class="setup-screen" id="setupScreen">
- <section class="setup-panel" aria-label="Chess Titans game setup">
-  <div class="setup-kicker">ULTIMATE ARCADE • CLASSIC EDITION</div>
-  <h1>Chess Titans</h1>
-  <p class="setup-desc">Set up your match before entering the 3D chess hall.</p>
+ <section class="setup-panel" aria-label="Nostalgic Chess game setup">
+  <div class="setup-kicker">ULTIMATE ARCADE • RETRO COLLECTION</div>
+  <h1>Nostalgic Chess</h1>
+  <p class="setup-desc">Choose your match settings and return to the board.</p>
   <div class="setup-grid">
    <div class="setup-field"><label for="setupMode">PLAY MODE</label><select id="setupMode"><option value="computer">Play vs Computer</option><option value="local">Two Players</option></select></div>
    <div class="setup-field"><label for="setupLevel">DIFFICULTY</label><select id="setupLevel"><option value="1">1 · Beginner</option><option value="2">2 · Casual</option><option value="3">3 · Learner</option><option value="4">4 · Club</option><option value="5" selected>5 · Intermediate</option><option value="6">6 · Tactical</option><option value="7">7 · Advanced</option><option value="8">8 · Expert</option><option value="9">9 · Master</option><option value="10">10 · Titan</option></select></div>
@@ -224,7 +262,7 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
    <div class="setup-field"><label for="setupSound">GAME SOUNDS</label><select id="setupSound"><option value="on">On</option><option value="off">Off</option></select></div>
   </div>
   <button class="setup-start" id="startChess">START GAME →</button>
-  <p class="setup-note">You can change the view, flip the board, undo moves and customise the match during play.</p>
+  <p class="setup-note">Choose your opponent and settings, then enjoy the classic chess experience.</p>
  </section>
 </div>
 <div class="layout">
@@ -232,20 +270,16 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
  
  <div class="board-wrap"><div id="threeStage" class="three-stage" aria-label="Interactive 3D chessboard"></div><div id="board" class="board" role="grid" aria-label="Chess board"></div><div id="threeFallback" class="three-fallback" hidden>3D mode unavailable — showing classic board.</div></div>
  <div class="status"><i class="dot"></i><span id="status">White to move</span><span class="turnnote" id="turnnote">Your turn</span></div>
- <div class="play-actions"><button class="action primary" id="new" type="button">New game</button><button class="action" id="undo" type="button">Undo</button><button class="action" id="hint" type="button">Hint</button></div>
+ <div class="play-actions"><button class="action primary" id="new" type="button">↻ &nbsp;New game</button><button class="action" id="undo" type="button">↶ &nbsp;Undo</button><button class="action" id="hint" type="button">✦ &nbsp;Hint</button><button class="action fullscreen-action" id="fullscreen" type="button">⛶ &nbsp;Full screen</button></div>
 </section>
-<aside class="records-column panel">
- <div class="card history records-card"><h2>MOVE RECORDS</h2><div class="moves" id="moves"><span class="num">1.</span><span>White</span><span>Black</span></div>
- <details class="howto"><summary>HOW TO PLAY</summary><p>Select one of your pieces, then select a highlighted destination square. Legal moves are highlighted. Capture an opponent's piece by moving onto its square. Pawns move forward and capture diagonally; knights move in an L-shape; bishops move diagonally; rooks move straight; queens move in any straight direction; kings move one square. Protect your king: checkmate wins. Castling, en passant and pawn promotion are supported. In two-player mode, take turns on the same device.</p></details>
- </div>
-</aside>
+
 <div class="compat-controls" aria-hidden="true">
  <select id="mode"><option value="computer">vs Computer</option><option value="local">2 Players</option></select>
  <select id="level"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
  <select id="boardTheme"><option value="classic">Classic</option><option value="marble">Marble</option><option value="wood">Wood</option></select>
  <select id="pieceTheme"><option value="glass">Frosted glass</option><option value="porcelain">Porcelain</option><option value="wood">Wood</option></select>
  <select id="sound"><option value="on">On</option><option value="off">Off</option></select>
- <span id="takenW">—</span><span id="takenB">—</span>
+ <span id="takenW">—</span><span id="takenB">—</span><div id="moves" hidden></div>
 </div>
 </div></div></main>
 <div class="promotion hidden" id="promotion"><div class="promobox"><b>Choose promotion</b><div class="promopieces" id="promopieces"></div></div></div>
