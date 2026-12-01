@@ -18,9 +18,36 @@
 @media(max-width:420px){.panel{grid-template-columns:1fr}.panel .history{grid-column:auto}.moves{height:115px}.back{padding:9px}.board-wrap{padding:8px}.piece{font-size:clamp(27px,9.4vw,42px)}}
 
 body[data-board="marble"]{--board-light:#e0e4e6;--board-dark:#536675;--frame:#a8b5bd}body[data-board="wood"]{--board-light:#d4ad78;--board-dark:#754b31;--frame:#b58a55}body[data-board="classic"]{--board-light:#d8d1bd;--board-dark:#687d88}body[data-pieces="porcelain"] .piece{filter:drop-shadow(0 5px 2px #0009) brightness(1.12)}body[data-pieces="wood"] .white-piece{background:linear-gradient(145deg,#fff0ce,#bb8b4b 55%,#6b3e1e);background-clip:text;-webkit-background-clip:text}body[data-pieces="wood"] .black-piece{background:linear-gradient(145deg,#b98755,#57351f 55%,#160d08);background-clip:text;-webkit-background-clip:text}
+
+/* Chess Titans setup screen — a separate pre-game stage, like Snake */
+.setup-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#b5e5f2 0,transparent 35%),linear-gradient(145deg,#061a30f5,#102f4af7 55%,#071827f7);backdrop-filter:blur(16px)}
+.setup-panel{width:min(620px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #a9d8e9aa;border-radius:24px;background:linear-gradient(145deg,#234b68f5,#10283fee);box-shadow:0 28px 90px #000b,inset 0 1px #fff5}
+.setup-kicker{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:900}.setup-panel h1{font:800 clamp(28px,6vw,42px) Cinzel,serif;color:#f2dfb1;margin:5px 0}.setup-desc{color:var(--muted);font-size:13px;margin-bottom:20px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.setup-field{padding:13px;border:1px solid #8fb5c866;border-radius:14px;background:#081d32a8}.setup-field label{display:block;color:#bdeaf4;font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:8px}.setup-field select{width:100%;padding:11px;border-radius:10px;background:#081827;color:#f5f8fb;border:1px solid #668ca8;font:800 14px Nunito,sans-serif}
+.setup-start{width:100%;margin-top:17px;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#b28b4e,#f0d58c);color:#1b1b20;font:900 15px Nunito,sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #785a2c;cursor:pointer}.setup-start:active{transform:translateY(3px);box-shadow:0 2px 0 #785a2c}
+.setup-note{margin-top:12px;color:#bfd2df;font-size:11px;text-align:center}
+@media(max-width:650px){.setup-grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.panel{gap:10px}.setup-panel{padding:17px}.setup-field{padding:10px}}
+@media(max-width:380px){.setup-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
+
+<div class="setup-screen" id="setupScreen">
+ <section class="setup-panel" aria-label="Chess Titans game setup">
+  <div class="setup-kicker">ULTIMATE ARCADE • CLASSIC EDITION</div>
+  <h1>Chess Titans</h1>
+  <p class="setup-desc">Set up your match before entering the 3D chess hall.</p>
+  <div class="setup-grid">
+   <div class="setup-field"><label for="setupMode">PLAY MODE</label><select id="setupMode"><option value="computer">Play vs Computer</option><option value="local">Two Players</option></select></div>
+   <div class="setup-field"><label for="setupLevel">DIFFICULTY</label><select id="setupLevel"><option value="1">1 · Beginner</option><option value="2">2 · Casual</option><option value="3">3 · Learner</option><option value="4">4 · Club</option><option value="5" selected>5 · Intermediate</option><option value="6">6 · Tactical</option><option value="7">7 · Advanced</option><option value="8">8 · Expert</option><option value="9">9 · Master</option><option value="10">10 · Titan</option></select></div>
+   <div class="setup-field"><label for="setupBoardTheme">BOARD FINISH</label><select id="setupBoardTheme"><option value="classic">Classic</option><option value="marble">Marble</option><option value="wood">Walnut wood</option></select></div>
+   <div class="setup-field"><label for="setupPieceTheme">PIECE MATERIAL</label><select id="setupPieceTheme"><option value="glass">Frosted glass</option><option value="porcelain">Porcelain</option><option value="wood">Carved wood</option></select></div>
+   <div class="setup-field"><label for="setupSound">GAME SOUNDS</label><select id="setupSound"><option value="on">On</option><option value="off">Off</option></select></div>
+  </div>
+  <button class="setup-start" id="startChess">START GAME →</button>
+  <p class="setup-note">You can change the view, flip the board, undo moves and customise the match during play.</p>
+ </section>
+</div>
 <div class="layout"><section><div class="board-toolbar"><label>VIEW <input id="camera" type="range" min="0" max="18" value="7" aria-label="Board camera angle"></label><button class="action" id="viewReset" type="button">Reset view</button><button class="action" id="coords" type="button" aria-pressed="true">Coordinates: ON</button></div><div class="board-wrap"><div id="threeStage" class="three-stage" aria-label="Interactive 3D chessboard"></div><div id="board" class="board" role="grid" aria-label="Chess board"></div><div id="threeFallback" class="three-fallback" hidden>3D mode unavailable — showing classic board.</div></div><div class="status"><i class="dot"></i><span id="status">White to move</span><span class="turnnote" id="turnnote">Your turn</span></div></section>
 <aside class="panel">
 <div class="card"><h2>NEW GAME</h2><div class="setting"><label for="mode">Play mode</label><select id="mode"><option value="computer">vs Computer</option><option value="local">2 Players</option></select></div><div class="setting"><label for="level">Computer level</label><select id="level"><option value="1" >1 · Beginner</option><option value="2" >2 · Casual</option><option value="3" >3 · Learner</option><option value="4" >4 · Club</option><option value="5" selected>5 · Intermediate</option><option value="6" >6 · Tactical</option><option value="7" >7 · Advanced</option><option value="8" >8 · Expert</option><option value="9" >9 · Master</option><option value="10" >10 · Titan</option></select></div><div class="actions"><button class="action primary" id="new">New game</button><button class="action" id="undo">Undo move</button><button class="action" id="flip">Flip board</button><button class="action" id="hint">Hint</button></div></div>
@@ -58,7 +85,23 @@ function evaluate(b){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const 
 function minimax(b,s,st,depth,alpha,beta){const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;if(depth===0)return evaluate(b);ms.sort((a,z)=>((b[z.to[0]][z.to[1]]!=='.'?value[b[z.to[0]][z.to[1]].toLowerCase()]:0)-(b[a.to[0]][a.to[1]]!=='.'?value[b[a.to[0]][a.to[1]].toLowerCase()]:0)));if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,v);if(beta<=alpha)break}return best}}
 function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;return}const level=Number($('#level').value)||5;let chosen;if(level<=2)chosen=ms[Math.random()*ms.length|0];else{let best=Infinity,candidates=[];const depth=level<=5?1:level<=8?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,-Infinity,Infinity);if(score<best){best=score;candidates=[m]}else if(score===best)candidates.push(m)}chosen=candidates[Math.random()*candidates.length|0];if(level<=4&&Math.random()<.22)chosen=ms[Math.random()*ms.length|0]}thinking=false;move(chosen)},220)}
 function newGame(){board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
-$('#new').onclick=newGame;$('#flip').onclick=()=>{flipped=!flipped;render()};$('#camera').oninput=e=>$('#board').style.setProperty('--tilt',e.target.value+'deg');$('#viewReset').onclick=()=>{$('#camera').value=7;$('#board').style.setProperty('--tilt','7deg')};$('#coords').onclick=()=>{showCoords=!showCoords;$('#coords').textContent='Coordinates: '+(showCoords?'ON':'OFF');$('#coords').setAttribute('aria-pressed',String(showCoords));render()};$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
+$('#new').onclick=newGame;$('#flip').onclick=()=>{flipped=!flipped;render()};$('#camera').oninput=e=>$('#board').style.setProperty('--tilt',e.target.value+'deg');$('#viewReset').onclick=()=>{$('#camera').value=7;$('#board').style.setProperty('--tilt','7deg')};$('#coords').onclick=()=>{showCoords=!showCoords;$('#coords').textContent='Coordinates: '+(showCoords?'ON':'OFF');$('#coords').setAttribute('aria-pressed',String(showCoords));render()};$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
+
+['mode','level','boardTheme','pieceTheme','sound'].forEach(id=>{
+ const setup=document.getElementById('setup'+id[0].toUpperCase()+id.slice(1)),game=document.getElementById(id);
+ if(setup&&game)setup.value=game.value;
+});
+document.getElementById('startChess').addEventListener('click',()=>{
+ ['mode','level','boardTheme','pieceTheme','sound'].forEach(id=>{
+  const setup=document.getElementById('setup'+id[0].toUpperCase()+id.slice(1)),game=document.getElementById(id);
+  if(setup&&game){game.value=setup.value;game.dispatchEvent(new Event('change'));}
+ });
+ newGame();
+ document.getElementById('setupScreen').hidden=true;
+ document.body.style.overflow='auto';
+ if(window.resizeChess3D)window.resizeChess3D();
+});
+window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
 </script>
 <script type="importmap">
 {
@@ -195,6 +238,10 @@ try {
   previousBoard=v.board.map(row=>row.slice());previousFlip=v.flipped;previousSignature=stateSig;
  }
  window.syncChess3D=sync;sync();buildLabels();wrap.classList.add('three-ready');
+
+  const resizeStage=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}};
+  window.resizeChess3D=resizeStage;new ResizeObserver(resizeStage).observe(stage);resizeStage();
+
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(squareMeshes,false);if(hits.length){const v=window.getChessView(),r=hits[0].object.userData.r,c=hits[0].object.userData.c;window.chessTap(v.flipped?7-r:r,v.flipped?7-c:c)}down=null});
