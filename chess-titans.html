@@ -427,7 +427,7 @@ try {
  function removePiece(k){const p=pieceAt.get(k);if(p){pieces.remove(p);pieceAt.delete(k)}}
  function createPiece(p,r,c){const obj=makePiece(p);obj.position.copy(positionOf(r,c));pieces.add(obj);pieceAt.set(keyOf(r,c),obj);return obj}
  let previousBoard=null,previousFlip=null,previousSignature='',coordinates=true,boardTurnAnimation=0;
- function rotateBoardForTurn(flipped){const from=root.rotation.y,target=flipped?Math.PI:0,start=performance.now(),duration=420,token=++boardTurnAnimation;function tick(now){if(token!==boardTurnAnimation)return;const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);root.rotation.y=from+(target-from)*ease;if(t<1)requestAnimationFrame(tick);else root.rotation.y=target}requestAnimationFrame(tick)}
+ function orbitCameraForTurn(flipped){const pos=camera.position.clone(),radius=Math.hypot(pos.x,pos.z),height=pos.y,from=Math.atan2(pos.x,pos.z),target=flipped?Math.PI:0,delta=Math.atan2(Math.sin(target-from),Math.cos(target-from)),start=performance.now(),duration=650,token=++boardTurnAnimation;function tick(now){if(token!==boardTurnAnimation)return;const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t),a=from+delta*ease;camera.position.set(radius*Math.sin(a),height,radius*Math.cos(a));camera.lookAt(0,.15,0);if(t<1)requestAnimationFrame(tick);else{camera.position.set(radius*Math.sin(target),height,radius*Math.cos(target));camera.lookAt(0,.15,0)}}requestAnimationFrame(tick)}
  function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
  function animatePiece(obj,to,duration=430,onDone){const from=obj.position.clone(),start=performance.now(),lift=.42;function tick(now){const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t);obj.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*t)*lift,from.z+(to.z-from.z)*e);if(t<1)requestAnimationFrame(tick);else{obj.position.copy(to);obj.rotation.set(0,0,0);if(onDone)onDone()}}requestAnimationFrame(tick)}
  function makeLabel(text,x,z,rotation){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,128,128);ctx.fillStyle='#4d5048';ctx.font='bold 62px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,64,64);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(x,.205,z);sprite.scale.set(.24,.24,1);sprite.material.rotation=rotation||0;labels.add(sprite)}
@@ -435,7 +435,7 @@ try {
  function sync(){
   const v=window.getChessView?.();if(!v)return;
   const flipChanged=previousFlip!==v.flipped;
-  if(flipChanged&&previousFlip!==null)rotateBoardForTurn(v.flipped);
+  if(flipChanged&&previousFlip!==null)orbitCameraForTurn(v.flipped);
   const stateSig=JSON.stringify([v.board,v.flipped,v.selected,v.legal]);
   if(stateSig===previousSignature)return;
   const old=previousBoard;
@@ -484,7 +484,7 @@ try {
 
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
- renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(squareMeshes,false);if(hits.length){const v=window.getChessView(),r=hits[0].object.userData.r,c=hits[0].object.userData.c;window.chessTap(v.flipped?7-r:r,v.flipped?7-c:c)}down=null});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(squareMeshes,false);if(hits.length){const v=window.getChessView(),r=hits[0].object.userData.r,c=hits[0].object.userData.c;window.chessTap(r,c)}down=null});
 
  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(stage);resize();
  document.getElementById('boardTheme').addEventListener('change',e=>{const t={classic:[0xe8e3d1,0x557b87],marble:[0xe2e7e8,0x526675],wood:[0xd6ad79,0x70482f]}[e.target.value];mats.light.color.setHex(t[0]);mats.dark.color.setHex(t[1])});
