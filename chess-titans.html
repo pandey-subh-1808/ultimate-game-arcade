@@ -20,6 +20,8 @@
 body[data-board="marble"]{--board-light:#e0e4e6;--board-dark:#536675;--frame:#a8b5bd}body[data-board="wood"]{--board-light:#d4ad78;--board-dark:#754b31;--frame:#b58a55}body[data-board="classic"]{--board-light:#d8d1bd;--board-dark:#687d88}body[data-pieces="porcelain"] .piece{filter:drop-shadow(0 5px 2px #0009) brightness(1.12)}body[data-pieces="wood"] .white-piece{background:linear-gradient(145deg,#fff0ce,#bb8b4b 55%,#6b3e1e);background-clip:text;-webkit-background-clip:text}body[data-pieces="wood"] .black-piece{background:linear-gradient(145deg,#b98755,#57351f 55%,#160d08);background-clip:text;-webkit-background-clip:text}
 
 /* Chess Titans setup screen — a separate pre-game stage, like Snake */
+
+.setup-screen[hidden]{display:none!important}
 .setup-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#b5e5f2 0,transparent 35%),linear-gradient(145deg,#061a30f5,#102f4af7 55%,#071827f7);backdrop-filter:blur(16px)}
 .setup-panel{width:min(620px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #a9d8e9aa;border-radius:24px;background:linear-gradient(145deg,#234b68f5,#10283fee);box-shadow:0 28px 90px #000b,inset 0 1px #fff5}
 .setup-kicker{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:900}.setup-panel h1{font:800 clamp(28px,6vw,42px) Cinzel,serif;color:#f2dfb1;margin:5px 0}.setup-desc{color:var(--muted);font-size:13px;margin-bottom:20px}
