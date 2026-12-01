@@ -267,7 +267,7 @@ try {
   light:new THREE.MeshStandardMaterial({color:0xe4d7b7,roughness:.31,metalness:.06}),
   dark:new THREE.MeshStandardMaterial({color:0x496675,roughness:.3,metalness:.22}),
   white:new THREE.MeshPhysicalMaterial({color:0xe8edf0,metalness:.58,roughness:.2,clearcoat:1,clearcoatRoughness:.12}),
-  black:new THREE.MeshPhysicalMaterial({color:0x172b3a,metalness:.72,roughness:.19,clearcoat:1,clearcoatRoughness:.1}),
+  black:new THREE.MeshPhysicalMaterial({color:0x242629,metalness:.68,roughness:.24,clearcoat:1,clearcoatRoughness:.13}),
   gold:new THREE.MeshStandardMaterial({color:0xc7a66a,metalness:.78,roughness:.22}),
   select:new THREE.MeshBasicMaterial({color:0x49e5d1,transparent:true,opacity:.33}),
   move:new THREE.MeshBasicMaterial({color:0x07170f,transparent:true,opacity:1,depthWrite:false})
@@ -295,36 +295,40 @@ try {
   sphere(.14,1.055,.13,.022,.022,.018,white?mats.black:mats.white,g);
  }
  function makePiece(ch){
-  const white=ch===ch.toUpperCase(),mat=white?mats.white:mats.black,t=ch.toLowerCase(),g=new THREE.Group();base(g,mat);
+  const white=ch===ch.toUpperCase(),mat=white?mats.white:mats.black,t=ch.toLowerCase(),g=new THREE.Group();
+  // Traditional Staunton-inspired silhouettes matching the supplied reference.
+  base(g,mat);
+  const bead=(x,y,z,r,material=mat)=>sphere(x,y,z,r,r,r,material,g);
+  const collar=(y,r,h=.045)=>cyl(r,r,h,mat,g,y,48);
   if(t==='p'){
-   lathe([[.15,.43],[.12,.5],[.105,.59],[.13,.68],[.18,.76],[.16,.82],[.11,.87],[.07,.9],[0,.91]],mat,g);
-   sphere(0,1.02,0,.145,.145,.145,mat,g);
+   lathe([[.15,.43],[.17,.48],[.155,.53],[.115,.59],[.105,.68],[.13,.75],[.16,.81],[.145,.86],[.11,.9],[.075,.93],[0,.94]],mat,g,48);
+   collar(.53,.17,.035);collar(.83,.16,.035);bead(0,1.075,0,.145);
   }
   if(t==='r'){
-   lathe([[.17,.43],[.2,.5],[.19,.58],[.23,.66],[.28,.72],[.26,.78],[.23,.82]],mat,g);
-   cyl(.27,.27,.11,mat,g,.86);cyl(.23,.25,.06,mat,g,.95);
-   for(let i=0;i<8;i++){const a=i*Math.PI/4;const b=new THREE.Mesh(new THREE.BoxGeometry(.105,.15,.115),mat);b.position.set(Math.cos(a)*.19,1.055,Math.sin(a)*.19);b.castShadow=true;g.add(b)}
+   lathe([[.17,.43],[.2,.49],[.19,.56],[.16,.62],[.17,.7],[.23,.78],[.25,.86],[.25,.94]],mat,g,48);
+   collar(.57,.2);collar(.83,.25,.055);cyl(.29,.29,.12,mat,g,1.0,48);cyl(.265,.29,.055,mat,g,1.085,48);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,merlon=new THREE.Mesh(new THREE.BoxGeometry(.13,.17,.14),mat);merlon.position.set(Math.cos(a)*.19,1.19,Math.sin(a)*.19);merlon.castShadow=true;merlon.receiveShadow=true;g.add(merlon)}
   }
   if(t==='n'){
-   lathe([[.17,.43],[.22,.51],[.19,.59],[.14,.66],[.11,.72]],mat,g);
-   knightHead(g,mat,white);
+   lathe([[.17,.43],[.21,.49],[.2,.55],[.16,.61],[.13,.68],[.12,.75]],mat,g,48);collar(.56,.2);collar(.72,.13,.04);knightHead(g,mat,white);
   }
   if(t==='b'){
-   lathe([[.17,.43],[.22,.52],[.17,.61],[.12,.71],[.1,.8],[.14,.88],[.1,.95],[0,1.0]],mat,g);
-   sphere(0,1.12,0,.13,.16,.13,mat,g);
-   const mitre=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat);mitre.position.y=1.12;mitre.scale.set(.13,.17,.13);mitre.castShadow=true;g.add(mitre);
-   const cut=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.025),white?mats.black:mats.gold);cut.position.set(.055,1.13,.09);cut.rotation.z=-.4;g.add(cut);
-   sphere(0,1.29,0,.035,.035,.035,mats.gold,g);
+   lathe([[.17,.43],[.21,.5],[.18,.57],[.14,.64],[.12,.73],[.15,.81],[.19,.88],[.17,.94],[.12,1.0],[.085,1.07],[.055,1.14],[0,1.2]],mat,g,48);
+   collar(.59,.18);collar(.9,.18,.045);
+   const mitre=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat);mitre.position.y=1.13;mitre.scale.set(.14,.23,.14);mitre.castShadow=true;mitre.receiveShadow=true;g.add(mitre);
+   const slash=new THREE.Mesh(new THREE.BoxGeometry(.035,.27,.035),white?mats.black:mats.gold);slash.position.set(.045,1.14,.115);slash.rotation.z=-.42;slash.castShadow=true;g.add(slash);bead(0,1.38,0,.045,mats.gold);
   }
-  if(t==='q'||t==='k'){
-   lathe([[.17,.43],[.22,.52],[.18,.62],[.13,.72],[.17,.81],[.23,.88],[.2,.95],[.14,1.0]],mat,g);
-   cyl(.18,.21,.07,mat,g,1.035);sphere(0,1.13,0,.145,.13,.145,mat,g);
-   if(t==='q'){
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;const spike=new THREE.Mesh(new THREE.ConeGeometry(.047,.22,12),mat);spike.position.set(Math.cos(a)*.16,1.29,Math.sin(a)*.16);spike.castShadow=true;g.add(spike)}
-    sphere(0,1.4,0,.055,.055,.055,mats.gold,g);
-   }else{
-    cyl(.035,.035,.31,mat,g,1.32,20);const cross=new THREE.Mesh(new THREE.BoxGeometry(.29,.05,.065),mat);cross.position.y=1.39;cross.castShadow=true;g.add(cross);
-   }
+  if(t==='q'){
+   lathe([[.17,.43],[.21,.5],[.19,.57],[.145,.64],[.13,.73],[.16,.81],[.22,.88],[.24,.95],[.21,1.0],[.17,1.04]],mat,g,48);
+   collar(.59,.19);collar(.91,.23,.05);cyl(.2,.22,.07,mat,g,1.075,48);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);crown.position.y=1.17;crown.scale.set(.19,.12,.19);crown.castShadow=true;g.add(crown);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,tip=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);tip.position.set(Math.cos(a)*.19,1.31,Math.sin(a)*.19);tip.castShadow=true;g.add(tip);const prong=new THREE.Mesh(new THREE.ConeGeometry(.042,.14,16),mat);prong.position.set(Math.cos(a)*.19,1.265,Math.sin(a)*.19);prong.castShadow=true;g.add(prong)}
+   bead(0,1.39,0,.055,mats.gold);
+  }
+  if(t==='k'){
+   lathe([[.17,.43],[.21,.5],[.19,.57],[.145,.64],[.13,.73],[.16,.82],[.22,.9],[.23,.98],[.19,1.04],[.15,1.09]],mat,g,48);
+   collar(.59,.19);collar(.94,.23,.055);cyl(.19,.21,.08,mat,g,1.13,48);bead(0,1.25,0,.115);
+   cyl(.038,.038,.32,mat,g,1.48,24);const cross=new THREE.Mesh(new THREE.BoxGeometry(.3,.055,.075),mat);cross.position.y=1.51;cross.castShadow=true;cross.receiveShadow=true;g.add(cross);
   }
   return g;
  }
