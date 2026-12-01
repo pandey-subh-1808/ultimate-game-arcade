@@ -147,12 +147,12 @@ function overlay(o){
   $('#ovp').onclick=()=>{hideOv();o.pf()};$('#ovq').onclick=home;
 }
 $('#back').onclick=home;
-$('.card').forEach(c=>c.onclick=()=>{const g=c.dataset.g;
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{const g=c.dataset.g;
   if(g==='chess'){location.href='chess-titans.html';return}
   cur=g;
   if(g==='snake'){go('setup','SNAKE');renderLists()}
   else if(g==='mine'){go('tt','MINE-TAC-TOE');tally={X:0,O:0,D:0};newMine()}
-  else{go('tt','TIC-TAC-TOE');tally={X:0,O:0,D:0};newC()}});
+  else{go('tt','TIC-TAC-TOE');tally={X:0,O:0,D:0};newC()}}));
 
 /* ---------- data ---------- */
 const LB='snake_arcade_live_v1',AK='snake_arcade_achv_v2';
