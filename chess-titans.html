@@ -45,6 +45,54 @@ body[data-board="marble"]{--board-light:#e0e4e6;--board-dark:#536675;--frame:#a8
 .setup-note{margin-top:12px;color:#bfd2df;font-size:11px;text-align:center}
 @media(max-width:650px){.setup-grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel{gap:10px}.setup-panel{padding:17px}.setup-field{padding:10px}}
 @media(max-width:380px){.setup-grid{grid-template-columns:1fr}}
+
+/* Correct gameplay composition: board on TOP, move records on BOTTOM */
+body{min-height:100dvh;padding:10px 12px 12px;overflow:hidden}
+.shell{height:100%;min-height:0;display:flex;flex-direction:column}
+header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
+.layout{flex:1 1 auto;min-height:0;height:calc(100dvh - 92px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;overflow:hidden}
+.game-column{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px;overflow:hidden}
+.board-toolbar{margin:0;padding:5px 8px;min-height:34px;flex-wrap:nowrap}
+.board-toolbar label{min-width:0;flex:1}
+.board-toolbar .action{white-space:nowrap}
+.board-wrap{width:min(100%,calc(50dvh - 112px));height:min(100%,calc(50dvh - 112px));aspect-ratio:1;margin:0 auto;padding:5px;border-radius:14px;display:grid;place-items:center;min-height:0}
+.board,.three-stage{width:100%;height:100%;max-width:100%;aspect-ratio:1}
+.status{margin:0;padding:6px 10px;min-height:32px}
+.play-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.play-actions .action{padding:7px 4px;font-size:11px}
+.records-column{min-height:0;overflow:hidden}
+.records-card{height:100%;min-height:0;padding:10px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+.records-card h2{margin:0;font-size:13px}
+.records-card .moves{height:100%;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.howto{margin:0;padding-top:5px}
+.howto p{max-height:70px;overflow:auto}
+@media(max-width:760px){
+ body{padding:7px 7px 8px}
+ header{gap:8px;margin-bottom:6px;min-height:38px}
+ .back{padding:7px 9px;font-size:11px}
+ .brand h1{font-size:clamp(17px,4.5vw,23px)}
+ .eyebrow{font-size:8px;letter-spacing:1px}
+ .tag{display:none}
+ .layout{height:calc(100dvh - 62px);gap:6px}
+ .game-column{gap:4px}
+ .board-toolbar{padding:4px 6px;gap:5px}
+ .board-toolbar label{font-size:9px}
+ .board-toolbar .action{font-size:9px;padding:5px 6px}
+ .board-wrap{width:min(100%,calc(50dvh - 100px));height:min(100%,calc(50dvh - 100px));padding:4px}
+ .piece{font-size:clamp(13px,5.2vw,34px)}
+ .status{font-size:10px;padding:5px 8px}
+ .play-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .play-actions .action{font-size:10px;padding:6px 2px}
+ .records-card{padding:8px}
+ .records-card .moves{min-height:0;grid-template-columns:25px minmax(0,1fr) minmax(0,1fr);font-size:11px}
+ .records-card h2{font-size:12px}
+ .howto summary{font-size:11px}
+}
+@media(max-width:380px){
+ .board-wrap{width:min(100%,calc(50dvh - 92px));height:min(100%,calc(50dvh - 92px))}
+ .play-actions .action{font-size:9px}
+}
+
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
