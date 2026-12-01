@@ -55,7 +55,7 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
 .board-toolbar{margin:0;padding:5px 8px;min-height:34px;flex-wrap:nowrap}
 .board-toolbar label{min-width:0;flex:1}
 .board-toolbar .action{white-space:nowrap}
-.board-wrap{width:min(100%,calc(50dvh - 112px));height:min(100%,calc(50dvh - 112px));aspect-ratio:1;margin:0 auto;padding:5px;border-radius:14px;display:grid;place-items:center;min-height:0}
+.board-wrap{width:min(100%,calc(68dvh - 105px));height:min(100%,calc(68dvh - 105px));aspect-ratio:1;margin:0 auto;padding:4px;border-radius:14px;display:grid;place-items:center;min-height:0}
 .board,.three-stage{width:100%;height:100%;max-width:100%;aspect-ratio:1}
 .status{margin:0;padding:6px 10px;min-height:32px}
 .play-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
@@ -122,6 +122,19 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
  .board-wrap{width:min(100%,calc(68dvh - 96px))!important;height:min(100%,calc(68dvh - 96px))!important}
 }
 
+
+/* Final mobile corrections: fill upper area with board, compact lower move log */
+@media(max-width:760px){
+ .layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,68fr) minmax(0,32fr)!important;height:calc(100dvh - 62px)!important}
+ .game-column{grid-template-rows:minmax(0,1fr) auto auto!important}
+ .board-wrap{width:min(100%,calc(68dvh - 88px))!important;height:min(100%,calc(68dvh - 88px))!important;padding:3px!important}
+ .records-card{min-height:0!important;height:100%!important;padding:7px!important}
+ .records-card .moves{min-height:0!important;height:100%!important;max-height:none!important}
+ .records-column{min-height:0!important}
+}
+@media(max-width:420px){
+ .board-wrap{width:min(100%,calc(68dvh - 78px))!important;height:min(100%,calc(68dvh - 78px))!important}
+}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
