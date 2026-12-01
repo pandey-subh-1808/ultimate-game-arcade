@@ -135,6 +135,20 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
 @media(max-width:420px){
  .board-wrap{width:min(100%,calc(68dvh - 78px))!important;height:min(100%,calc(68dvh - 78px))!important}
 }
+
+/* Desktop-only computer mode repair: use the full upper stage for the board */
+@media(min-width:761px){
+ body[data-playmode="computer"] .shell{width:min(1500px,100%)}
+ body[data-playmode="computer"] .layout{height:calc(100dvh - 150px)!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,68fr) minmax(0,32fr)!important;gap:8px!important}
+ body[data-playmode="computer"] .game-column{grid-template-rows:minmax(0,1fr) auto auto!important;gap:7px!important}
+ body[data-playmode="computer"] .board-wrap{width:min(78dvh - 65px,70vw)!important;height:min(78dvh - 65px,70vw)!important;max-width:none!important;padding:6px!important;margin:0 auto!important}
+ body[data-playmode="computer"] .three-stage,body[data-playmode="computer"] .board{width:100%!important;height:100%!important;aspect-ratio:1}
+ body[data-playmode="computer"] .records-card{min-height:0!important;height:100%!important}
+ body[data-playmode="computer"] .records-card .moves{min-height:0!important;height:100%!important;max-height:none!important}
+}
+/* Darker legal destination markers on the 2D fallback board */
+.sq.move:after{background:#123b25dd!important;box-shadow:0 0 0 2px #d2e6c755}
+.sq.capture:after{border-color:#8c3d20!important}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
@@ -205,7 +219,7 @@ function promotion(m){const s=turn,choices=['q','r','b','n'];$('#promopieces').i
 function evaluate(b){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p!=='.'){const v=value[p.toLowerCase()]+(p.toLowerCase()==='p'?(p===p.toUpperCase()?(6-r)*5:(r-1)*5):0);score+=(side(p)==='b'?v:-v)}}return score}
 function minimax(b,s,st,depth,alpha,beta){const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;if(depth===0)return evaluate(b);ms.sort((a,z)=>((b[z.to[0]][z.to[1]]!=='.'?value[b[z.to[0]][z.to[1]].toLowerCase()]:0)-(b[a.to[0]][a.to[1]]!=='.'?value[b[a.to[0]][a.to[1]].toLowerCase()]:0)));if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,v);if(beta<=alpha)break}return best}}
 function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;return}const level=Number($('#level').value)||5;let chosen;if(level<=2)chosen=ms[Math.random()*ms.length|0];else{let best=Infinity,candidates=[];const depth=level<=5?1:level<=8?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,-Infinity,Infinity);if(score<best){best=score;candidates=[m]}else if(score===best)candidates.push(m)}chosen=candidates[Math.random()*candidates.length|0];if(level<=4&&Math.random()<.22)chosen=ms[Math.random()*ms.length|0]}thinking=false;move(chosen)},220)}
-function newGame(){board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
+function newGame(){document.body.dataset.playmode=$('#mode').value;board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
 $('#new').onclick=newGame;$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
 
 ['mode','level','boardTheme','pieceTheme','sound'].forEach(id=>{
@@ -250,7 +264,7 @@ try {
   black:new THREE.MeshPhysicalMaterial({color:0x172b3a,metalness:.72,roughness:.19,clearcoat:1,clearcoatRoughness:.1}),
   gold:new THREE.MeshStandardMaterial({color:0xc7a66a,metalness:.78,roughness:.22}),
   select:new THREE.MeshBasicMaterial({color:0x49e5d1,transparent:true,opacity:.33}),
-  move:new THREE.MeshBasicMaterial({color:0x83e8a9,transparent:true,opacity:.78})
+  move:new THREE.MeshBasicMaterial({color:0x17472b,transparent:true,opacity:.96,depthWrite:false})
  };
  const boardBase=new THREE.Mesh(new THREE.BoxGeometry(9.45,.5,9.45),new THREE.MeshStandardMaterial({color:0x493323,roughness:.29,metalness:.38}));boardBase.position.y=-.29;boardBase.castShadow=true;boardBase.receiveShadow=true;root.add(boardBase);
  const bevel=new THREE.Mesh(new THREE.BoxGeometry(9.32,.12,9.32),new THREE.MeshStandardMaterial({color:0xc4a66d,metalness:.72,roughness:.23}));bevel.position.y=-.015;root.add(bevel);
