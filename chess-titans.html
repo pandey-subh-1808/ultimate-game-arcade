@@ -346,9 +346,55 @@ function move(m){if(gameOver||thinking)return;save();const p=board[m.from[0]][m.
 function render(){flipped=$('#mode').value==='local'&&turn==='b';const el=$('#board');el.innerHTML='';for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){const r=flipped?7-vr:vr,c=flipped?7-vc:vc,p=board[r][c],sq=document.createElement('button');sq.className='sq '+((r+c)%2?'dark':'light');sq.setAttribute('role','gridcell');sq.setAttribute('aria-label',String.fromCharCode(97+c)+(8-r)+(p==='.'?' empty':' '+p));if(selected&&selected[0]===r&&selected[1]===c)sq.classList.add('selected');if(inCheck(board,turn)&&board[r][c]===(turn==='w'?'K':'k'))sq.classList.add('in-check');if(history.length){const lm=history[history.length-1].move;if(lm&&([lm.from,lm.to].some(z=>z[0]===r&&z[1]===c)))sq.classList.add('last')}const target=legal.find(m=>m.to[0]===r&&m.to[1]===c);if(target)sq.classList.add(p==='.'?'move':'capture');if(p!=='.'){const span=document.createElement('span');span.className='piece '+(side(p)==='w'?'white-piece':'black-piece');span.textContent=glyph[p];sq.append(span)}if(showCoords&&(vc===0||vr===7)){const co=document.createElement('span');co.className='coord';co.textContent=vc===0?8-r:String.fromCharCode(97+c);sq.append(co)}sq.onclick=()=>tap(r,c);el.append(sq)}$('#turnnote').textContent=gameOver?'Finished':turn==='w'?'White to move':'Black to move';$('#moves').innerHTML='';for(let i=0;i<history.length;i+=2){const n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.className='num';n.textContent=(i/2+1)+'.';w.textContent=history[i]?.san||'';b.textContent=history[i+1]?.san||'';$('#moves').append(n,w,b)}$('#moves').scrollTop=$('#moves').scrollHeight;if(window.syncChess3D)window.syncChess3D();const taken=(s)=>history.filter(h=>h.mover!==s&&h.captured).map(h=>glyph[h.captured]).join('')||'—';$('#takenW').textContent=taken('w');$('#takenB').textContent=taken('b');$('#undo').disabled=!snapshots.length||thinking}
 function tap(r,c){if(gameOver||thinking||(turn==='b'&&$('#mode').value==='computer'))return;const p=board[r][c];if(selected){const m=legal.find(m=>m.to[0]===r&&m.to[1]===c);if(m){if(m.promo){promotion(m);return}move(m);return}}if(side(p)===turn){selected=[r,c];legal=legalMoves(board,turn,{castle,ep}).filter(m=>m.from[0]===r&&m.from[1]===c)}else{selected=null;legal=[]}render()}
 function promotion(m){const s=turn,choices=['q','r','b','n'];$('#promopieces').innerHTML='';for(const x of choices){const b=document.createElement('button');b.textContent=glyph[s==='w'?x.toUpperCase():x];b.onclick=()=>{$('#promotion').classList.add('hidden');move({...m,promo:x})};$('#promopieces').append(b)}$('#promotion').classList.remove('hidden')}
-function evaluate(b){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p!=='.'){const v=value[p.toLowerCase()]+(p.toLowerCase()==='p'?(p===p.toUpperCase()?(6-r)*5:(r-1)*5):0);score+=(side(p)==='b'?v:-v)}}return score}
-function minimax(b,s,st,depth,alpha,beta){const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;if(depth===0)return evaluate(b);ms.sort((a,z)=>((b[z.to[0]][z.to[1]]!=='.'?value[b[z.to[0]][z.to[1]].toLowerCase()]:0)-(b[a.to[0]][a.to[1]]!=='.'?value[b[a.to[0]][a.to[1]].toLowerCase()]:0)));if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,v);if(beta<=alpha)break}return best}}
-function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;const check=inCheck(board,'b');gameOver=true;const title=check?'You win!':'Draw!';showResult(title,check?'Checkmate — the computer has no legal escape.':'Stalemate — no legal moves remain.','♔');$('#status').textContent=check?'White wins — checkmate!':'Draw — stalemate';$('#turnnote').textContent='Game over';return}const level=Number($('#level').value)||5;let chosen;if(level<=2){chosen=ms[Math.random()*ms.length|0]}else{let best=-Infinity,candidates=[],alpha=-Infinity;const depth=level<=4?1:level<=7?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,alpha,Infinity);if(score>best){best=score;candidates=[m]}else if(score===best)candidates.push(m);alpha=Math.max(alpha,best)}chosen=candidates[Math.random()*candidates.length|0]}thinking=false;move(chosen)},70)}
+function evaluate(b){
+ let score=0,phase=0;
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const p=b[r][c];if(p==='.')continue;
+  const t=p.toLowerCase(),sgn=side(p)==='b'?1:-1,advance=side(p)==='w'?6-r:r-1;
+  const center=7-(Math.abs(3.5-r)+Math.abs(3.5-c));
+  let bonus=0;
+  if(t==='p')bonus=advance*7+center*2;
+  else if(t==='n')bonus=center*11;
+  else if(t==='b')bonus=center*6;
+  else if(t==='r')bonus=(r===1||r===6?4:0);
+  else if(t==='q')bonus=center*2;
+  else if(t==='k')bonus=-center*5;
+  score+=sgn*(value[t]+bonus);
+  if(t==='q')phase+=4;else if(t==='r')phase+=2;else if(t==='b'||t==='n')phase+=1;
+ }
+ // In the endgame, encourage the king to approach the centre instead of hiding.
+ if(phase<=8){for(const sideCode of ['w','b']){const k=locateKing(b,sideCode);if(k){const c=7-(Math.abs(3.5-k[0])+Math.abs(3.5-k[1]));score+=(sideCode==='b'?1:-1)*c*9}}}
+ return score;
+}
+function moveOrderScore(b,m){
+ const target=m.ep?(side(b[m.from[0]][m.from[1]])==='w'?'p':'P'):b[m.to[0]][m.to[1]];
+ const victim=target==='.'?0:value[target.toLowerCase()]||0,attacker=value[b[m.from[0]][m.from[1]].toLowerCase()]||0;
+ return (victim?10000+victim*10-attacker:0)+(m.promo?8000+(value[m.promo]||0):0);
+}
+function orderMoves(b,ms){ms.sort((a,z)=>moveOrderScore(b,z)-moveOrderScore(b,a));return ms}
+function quiescence(b,s,st,alpha,beta,ply=0){
+ const check=inCheck(b,s);let ms=legalMoves(b,s,st);
+ if(!ms.length)return check?(s==='b'?-30000+ply:30000-ply):0;
+ if(ply>=5)return evaluate(b);
+ if(!check){
+  const stand=evaluate(b);
+  if(s==='b'){if(stand>=beta)return beta;alpha=Math.max(alpha,stand)}
+  else{if(stand<=alpha)return alpha;beta=Math.min(beta,stand)}
+  ms=ms.filter(m=>m.promo||m.ep||b[m.to[0]][m.to[1]]!=='.');
+  if(!ms.length)return stand;
+ }
+ orderMoves(b,ms);
+ if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=quiescence(x.board,'w',x.state,alpha,beta,ply+1);best=Math.max(best,v);alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}
+ let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=quiescence(x.board,'b',x.state,alpha,beta,ply+1);best=Math.min(best,v);beta=Math.min(beta,best);if(beta<=alpha)break}return best;
+}
+function minimax(b,s,st,depth,alpha,beta){
+ const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;
+ if(depth===0)return quiescence(b,s,st,alpha,beta);
+ orderMoves(b,ms);
+ if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}
+ let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,best);if(beta<=alpha)break}return best
+}
+function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;const check=inCheck(board,'b');gameOver=true;const title=check?'You win!':'Draw!';showResult(title,check?'Checkmate — the computer has no legal escape.':'Stalemate — no legal moves remain.','♔');$('#status').textContent=check?'White wins — checkmate!':'Draw — stalemate';$('#turnnote').textContent='Game over';return}const level=Number($('#level').value)||5;let chosen;if(level<=2){chosen=ms[Math.random()*ms.length|0]}else{orderMoves(board,ms);let best=-Infinity,candidates=[],alpha=-Infinity;const depth=level<=4?1:level<=7?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,alpha,Infinity);if(score>best){best=score;candidates=[m]}else if(score===best)candidates.push(m);alpha=Math.max(alpha,best)}chosen=candidates[0]||ms[0]}thinking=false;move(chosen)},70)}
 function newGame(){hideResult();document.body.dataset.playmode=$('#mode').value;board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
 $('#new').onclick=newGame;const fullBtn=$('#fullscreen');if(fullBtn){const syncFull=()=>{fullBtn.textContent=document.fullscreenElement?'⛶  Exit full screen':'⛶  Full screen'};fullBtn.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();syncFull()}catch(err){fullBtn.textContent='Full screen unavailable'}};document.addEventListener('fullscreenchange',syncFull)}$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
 
