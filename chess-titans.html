@@ -93,6 +93,35 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
  .play-actions .action{font-size:9px}
 }
 
+
+/* Final mobile-first play layout: larger board above compact move log */
+.layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,68fr) minmax(0,32fr)!important;gap:7px!important;height:calc(100dvh - 62px)!important}
+.game-column{grid-template-rows:minmax(0,1fr) auto auto!important;gap:5px!important}
+.board-wrap{width:min(100%,calc(68dvh - 115px))!important;height:min(100%,calc(68dvh - 115px))!important;max-width:none!important;padding:4px!important;margin:0 auto!important}
+.three-stage,.board{width:100%!important;height:100%!important;aspect-ratio:1}
+.records-column{min-height:0!important;overflow:hidden!important}
+.records-card{height:100%!important;min-height:0!important;padding:8px 10px!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:4px!important}
+.records-card h2{font-size:12px!important;margin:0!important}
+.records-card .moves{min-height:0!important;height:100%!important;max-height:none!important;overflow-y:auto!important;font-size:11px!important;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr)!important}
+.howto{margin:0!important}
+.howto summary{font-size:10px!important}
+.play-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+.play-actions .action{padding:7px 4px!important;font-size:11px!important}
+.status{margin:0!important;padding:7px 10px!important;min-height:30px!important}
+@media(max-width:760px){
+ body{padding:7px 7px 8px!important}
+ header{margin-bottom:5px!important;min-height:36px!important}
+ .layout{height:calc(100dvh - 58px)!important;grid-template-rows:minmax(0,68fr) minmax(0,32fr)!important}
+ .board-wrap{width:min(100%,calc(68dvh - 105px))!important;height:min(100%,calc(68dvh - 105px))!important}
+ .piece{font-size:clamp(16px,5.8vw,44px)!important}
+ .play-actions .action{font-size:10px!important;padding:6px 3px!important}
+ .records-card{padding:7px 8px!important}
+ .records-card .moves{font-size:10px!important}
+}
+@media(max-width:380px){
+ .board-wrap{width:min(100%,calc(68dvh - 96px))!important;height:min(100%,calc(68dvh - 96px))!important}
+}
+
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
@@ -115,10 +144,10 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
 </div>
 <div class="layout">
 <section class="game-column">
- <div class="board-toolbar"><label>CAMERA <input id="camera" type="range" min="0" max="18" value="7" aria-label="Board camera angle"></label><button class="action" id="viewReset" type="button">Reset view</button><button class="action" id="coords" type="button" aria-pressed="true">Coords ON</button></div>
+ 
  <div class="board-wrap"><div id="threeStage" class="three-stage" aria-label="Interactive 3D chessboard"></div><div id="board" class="board" role="grid" aria-label="Chess board"></div><div id="threeFallback" class="three-fallback" hidden>3D mode unavailable — showing classic board.</div></div>
  <div class="status"><i class="dot"></i><span id="status">White to move</span><span class="turnnote" id="turnnote">Your turn</span></div>
- <div class="play-actions"><button class="action primary" id="new" type="button">New game</button><button class="action" id="undo" type="button">Undo</button><button class="action" id="flip" type="button">Flip board</button><button class="action" id="hint" type="button">Hint</button></div>
+ <div class="play-actions"><button class="action primary" id="new" type="button">New game</button><button class="action" id="undo" type="button">Undo</button><button class="action" id="hint" type="button">Hint</button></div>
 </section>
 <aside class="records-column panel">
  <div class="card history records-card"><h2>MOVE RECORDS</h2><div class="moves" id="moves"><span class="num">1.</span><span>White</span><span>Black</span></div>
@@ -157,14 +186,14 @@ function notation(m,p,capture,check){const files='abcdefgh',to=files[m.to[1]]+(8
 function save(){snapshots.push({board:clone(board),turn,castle:{...castle},ep:ep&&ep.slice(),history:history.slice()})}
 let chessAudio=null;function moveSound(capture=false){if(!soundOn)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!chessAudio)chessAudio=new A();if(chessAudio.state==='suspended')chessAudio.resume();const o=chessAudio.createOscillator(),g=chessAudio.createGain(),t=chessAudio.currentTime;o.type='sine';o.frequency.setValueAtTime(capture?260:420,t);o.frequency.exponentialRampToValueAtTime(capture?130:300,t+.09);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(chessAudio.destination);o.start(t);o.stop(t+.13)}catch(e){}}
 function move(m){if(gameOver||thinking)return;save();const p=board[m.from[0]][m.from[1]],captured=m.ep?(turn==='w'?'p':'P'):board[m.to[0]][m.to[1]],x=apply(board,m,{castle,ep});board=x.board;castle=x.state.castle;ep=x.state.ep;const mover=turn;turn=turn==='w'?'b':'w';const check=inCheck(board,turn),next=legalMoves(board,turn,{castle,ep}),san=notation(m,p,!!captured,check&&next.length>0);history.push({san,mover,captured,move:{from:m.from,to:m.to}});moveSound(!!captured);selected=null;legal=[];render();if(!next.length){gameOver=true;$('#status').textContent=check?(mover==='w'?'White wins — checkmate!':'Black wins — checkmate!'):'Draw — stalemate';$('#turnnote').textContent='Game over'}else if(check)$('#status').textContent=(turn==='w'?'White':'Black')+' is in check';if(turn==='b'&&$('#mode').value==='computer'&&!gameOver)computerMove()}
-function render(){const el=$('#board');el.innerHTML='';for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){const r=flipped?7-vr:vr,c=flipped?7-vc:vc,p=board[r][c],sq=document.createElement('button');sq.className='sq '+((r+c)%2?'dark':'light');sq.setAttribute('role','gridcell');sq.setAttribute('aria-label',String.fromCharCode(97+c)+(8-r)+(p==='.'?' empty':' '+p));if(selected&&selected[0]===r&&selected[1]===c)sq.classList.add('selected');if(history.length){const lm=history[history.length-1].move;if(lm&&([lm.from,lm.to].some(z=>z[0]===r&&z[1]===c)))sq.classList.add('last')}const target=legal.find(m=>m.to[0]===r&&m.to[1]===c);if(target)sq.classList.add(p==='.'?'move':'capture');if(p!=='.'){const span=document.createElement('span');span.className='piece '+(side(p)==='w'?'white-piece':'black-piece');span.textContent=glyph[p];sq.append(span)}if(showCoords&&(vc===0||vr===7)){const co=document.createElement('span');co.className='coord';co.textContent=vc===0?8-r:String.fromCharCode(97+c);sq.append(co)}sq.onclick=()=>tap(r,c);el.append(sq)}$('#turnnote').textContent=gameOver?'Finished':turn==='w'?'White to move':'Black to move';$('#moves').innerHTML='';for(let i=0;i<history.length;i+=2){const n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.className='num';n.textContent=(i/2+1)+'.';w.textContent=history[i]?.san||'';b.textContent=history[i+1]?.san||'';$('#moves').append(n,w,b)}$('#moves').scrollTop=$('#moves').scrollHeight;if(window.syncChess3D)window.syncChess3D();const taken=(s)=>history.filter(h=>h.mover!==s&&h.captured).map(h=>glyph[h.captured]).join('')||'—';$('#takenW').textContent=taken('w');$('#takenB').textContent=taken('b');$('#undo').disabled=!snapshots.length||thinking}
+function render(){flipped=$('#mode').value==='local'&&turn==='b';const el=$('#board');el.innerHTML='';for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){const r=flipped?7-vr:vr,c=flipped?7-vc:vc,p=board[r][c],sq=document.createElement('button');sq.className='sq '+((r+c)%2?'dark':'light');sq.setAttribute('role','gridcell');sq.setAttribute('aria-label',String.fromCharCode(97+c)+(8-r)+(p==='.'?' empty':' '+p));if(selected&&selected[0]===r&&selected[1]===c)sq.classList.add('selected');if(history.length){const lm=history[history.length-1].move;if(lm&&([lm.from,lm.to].some(z=>z[0]===r&&z[1]===c)))sq.classList.add('last')}const target=legal.find(m=>m.to[0]===r&&m.to[1]===c);if(target)sq.classList.add(p==='.'?'move':'capture');if(p!=='.'){const span=document.createElement('span');span.className='piece '+(side(p)==='w'?'white-piece':'black-piece');span.textContent=glyph[p];sq.append(span)}if(showCoords&&(vc===0||vr===7)){const co=document.createElement('span');co.className='coord';co.textContent=vc===0?8-r:String.fromCharCode(97+c);sq.append(co)}sq.onclick=()=>tap(r,c);el.append(sq)}$('#turnnote').textContent=gameOver?'Finished':turn==='w'?'White to move':'Black to move';$('#moves').innerHTML='';for(let i=0;i<history.length;i+=2){const n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.className='num';n.textContent=(i/2+1)+'.';w.textContent=history[i]?.san||'';b.textContent=history[i+1]?.san||'';$('#moves').append(n,w,b)}$('#moves').scrollTop=$('#moves').scrollHeight;if(window.syncChess3D)window.syncChess3D();const taken=(s)=>history.filter(h=>h.mover!==s&&h.captured).map(h=>glyph[h.captured]).join('')||'—';$('#takenW').textContent=taken('w');$('#takenB').textContent=taken('b');$('#undo').disabled=!snapshots.length||thinking}
 function tap(r,c){if(gameOver||thinking||(turn==='b'&&$('#mode').value==='computer'))return;const p=board[r][c];if(selected){const m=legal.find(m=>m.to[0]===r&&m.to[1]===c);if(m){if(m.promo){promotion(m);return}move(m);return}}if(side(p)===turn){selected=[r,c];legal=legalMoves(board,turn,{castle,ep}).filter(m=>m.from[0]===r&&m.from[1]===c)}else{selected=null;legal=[]}render()}
 function promotion(m){const s=turn,choices=['q','r','b','n'];$('#promopieces').innerHTML='';for(const x of choices){const b=document.createElement('button');b.textContent=glyph[s==='w'?x.toUpperCase():x];b.onclick=()=>{$('#promotion').classList.add('hidden');move({...m,promo:x})};$('#promopieces').append(b)}$('#promotion').classList.remove('hidden')}
 function evaluate(b){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p!=='.'){const v=value[p.toLowerCase()]+(p.toLowerCase()==='p'?(p===p.toUpperCase()?(6-r)*5:(r-1)*5):0);score+=(side(p)==='b'?v:-v)}}return score}
 function minimax(b,s,st,depth,alpha,beta){const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;if(depth===0)return evaluate(b);ms.sort((a,z)=>((b[z.to[0]][z.to[1]]!=='.'?value[b[z.to[0]][z.to[1]].toLowerCase()]:0)-(b[a.to[0]][a.to[1]]!=='.'?value[b[a.to[0]][a.to[1]].toLowerCase()]:0)));if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,v);if(beta<=alpha)break}return best}}
 function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;return}const level=Number($('#level').value)||5;let chosen;if(level<=2)chosen=ms[Math.random()*ms.length|0];else{let best=Infinity,candidates=[];const depth=level<=5?1:level<=8?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,-Infinity,Infinity);if(score<best){best=score;candidates=[m]}else if(score===best)candidates.push(m)}chosen=candidates[Math.random()*candidates.length|0];if(level<=4&&Math.random()<.22)chosen=ms[Math.random()*ms.length|0]}thinking=false;move(chosen)},220)}
 function newGame(){board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
-$('#new').onclick=newGame;$('#flip').onclick=()=>{flipped=!flipped;render()};$('#camera').oninput=e=>$('#board').style.setProperty('--tilt',e.target.value+'deg');$('#viewReset').onclick=()=>{$('#camera').value=7;$('#board').style.setProperty('--tilt','7deg')};$('#coords').onclick=()=>{showCoords=!showCoords;$('#coords').textContent='Coordinates: '+(showCoords?'ON':'OFF');$('#coords').setAttribute('aria-pressed',String(showCoords));render()};$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
+$('#new').onclick=newGame;$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
 
 ['mode','level','boardTheme','pieceTheme','sound'].forEach(id=>{
  const setup=document.getElementById('setup'+id[0].toUpperCase()+id.slice(1)),game=document.getElementById(id);
@@ -192,12 +221,11 @@ window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected
 <script type="module">
 try {
  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
- const {OrbitControls}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
  const stage=document.getElementById('threeStage'),wrap=document.querySelector('.board-wrap');
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x102b40);
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,10.2,13.2);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;stage.appendChild(renderer.domElement);
- const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.15,0);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=9;controls.maxDistance=18;controls.maxPolarAngle=1.42;controls.minPolarAngle=.2;controls.update();
+ camera.lookAt(0,.15,0);
  scene.add(new THREE.HemisphereLight(0xe9f4ff,0x30251c,1.85));
  const key=new THREE.DirectionalLight(0xffe9c8,3.2);key.position.set(-5,12,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.00025;scene.add(key);
  const fill=new THREE.DirectionalLight(0x9bc9e8,1.25);fill.position.set(7,6,-6);scene.add(fill);
@@ -324,13 +352,10 @@ try {
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(squareMeshes,false);if(hits.length){const v=window.getChessView(),r=hits[0].object.userData.r,c=hits[0].object.userData.c;window.chessTap(v.flipped?7-r:r,v.flipped?7-c:c)}down=null});
- window.addEventListener('chess-camera',e=>{const value=Math.max(0,Math.min(18,e.detail)),radius=16,polar=.24+value/18*.9;camera.position.set(radius*Math.sin(polar)*.72,radius*Math.cos(polar),radius*Math.sin(polar)*.69);controls.update()});
- document.getElementById('viewReset').addEventListener('click',()=>{camera.position.set(0,10.2,13.2);controls.target.set(0,.15,0);controls.update();document.getElementById('camera').value=7});
- document.getElementById('camera').addEventListener('input',e=>window.setChessCamera(e.target.value));
- document.getElementById('coords').addEventListener('click',()=>{coordinates=!coordinates;buildLabels()});
+
  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(stage);resize();
  document.getElementById('boardTheme').addEventListener('change',e=>{const t={classic:[0xe4d7b7,0x496675],marble:[0xe2e7e8,0x526675],wood:[0xd6ad79,0x70482f]}[e.target.value];mats.light.color.setHex(t[0]);mats.dark.color.setHex(t[1])});
  document.getElementById('pieceTheme').addEventListener('change',e=>{const t=e.target.value;if(t==='wood'){mats.white.color.setHex(0xb9814e);mats.black.color.setHex(0x54321f)}else if(t==='porcelain'){mats.white.color.setHex(0xffffff);mats.black.color.setHex(0x283744)}else{mats.white.color.setHex(0xe8edf0);mats.black.color.setHex(0x172b3a)}});
- const animate=()=>{requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)};animate();
+ const animate=()=>{requestAnimationFrame(animate);renderer.render(scene,camera)};animate();
 } catch(error){console.error('3D Chess Titans unavailable',error);document.getElementById('threeFallback').hidden=false;}
 </script></body></html>
