@@ -43,7 +43,7 @@ body[data-board="marble"]{--board-light:#e0e4e6;--board-dark:#536675;--frame:#a8
 .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.setup-field{padding:13px;border:1px solid #8fb5c866;border-radius:14px;background:#081d32a8}.setup-field label{display:block;color:#bdeaf4;font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:8px}.setup-field select{width:100%;padding:11px;border-radius:10px;background:#081827;color:#f5f8fb;border:1px solid #668ca8;font:800 14px Nunito,sans-serif}
 .setup-start{width:100%;margin-top:17px;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#b28b4e,#f0d58c);color:#1b1b20;font:900 15px Nunito,sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #785a2c;cursor:pointer}.setup-start:active{transform:translateY(3px);box-shadow:0 2px 0 #785a2c}
 .setup-note{margin-top:12px;color:#bfd2df;font-size:11px;text-align:center}
-@media(max-width:650px){.setup-grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.panel{gap:10px}.setup-panel{padding:17px}.setup-field{padding:10px}}
+@media(max-width:650px){.setup-grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel{gap:10px}.setup-panel{padding:17px}.setup-field{padding:10px}}
 @media(max-width:380px){.setup-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main class="shell">
