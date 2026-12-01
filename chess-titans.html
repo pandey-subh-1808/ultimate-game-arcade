@@ -266,7 +266,7 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
  body>main.shell{position:fixed!important;inset:0!important;display:block!important}
  body>main.shell>.layout{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important}
  body>main.shell>.layout>.game-column{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important}
- body>main.shell>.layout>.game-column>.board-wrap{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:100vw!important;min-height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#0b2639!important;box-shadow:none!important;perspective:none!important}
+ body>main.shell>.layout>.game-column>.board-wrap{position:fixed!important;inset:29px 0 0!important;width:100vw!important;height:calc(100dvh - 29px)!important;min-width:100vw!important;min-height:calc(100dvh - 29px)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#0b2639!important;box-shadow:none!important;perspective:none!important}
  body>main.shell>.layout>.game-column>.board-wrap>#threeStage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 42%,#173d55 0%,#0b2639 70%,#061522 100%)!important;box-shadow:none!important;aspect-ratio:auto!important}
  body>main.shell>.layout>.game-column>.board-wrap>#threeStage>canvas{width:100%!important;height:100%!important}
  body>main.shell>.layout>.game-column>.board-wrap>#board{display:none!important}
@@ -281,6 +281,21 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
 .result-card p{margin:0 0 24px;color:#c5d3dc}
 .result-card button{margin:5px;padding:11px 20px;border-radius:10px;border:1px solid #c7aa70;background:#d8bd83;color:#172433;font-weight:900;cursor:pointer}
 .result-card button:last-child{background:transparent;color:#e7e3d7;border-color:#7893a3}
+/* Windows-style menu bar */
+#nostalgicMenuBar{position:fixed;z-index:10020;top:0;left:0;right:0;height:29px;display:flex;align-items:stretch;gap:2px;padding:0 5px;background:#f7f7f7;color:#171717;border-bottom:1px solid #a9a9a9;box-shadow:0 1px 3px #0002;font:14px "Segoe UI",Arial,sans-serif;user-select:none}
+#nostalgicMenuBar .menu{position:relative;display:flex;align-items:stretch}
+#nostalgicMenuBar .menu>summary{list-style:none;display:flex;align-items:center;padding:0 10px;cursor:default;outline:none}
+#nostalgicMenuBar .menu>summary::-webkit-details-marker{display:none}
+#nostalgicMenuBar .menu>summary:hover,#nostalgicMenuBar .menu[open]>summary{background:#e5edf7;outline:1px solid #c4d5e9}
+#nostalgicMenuBar .menu-panel{position:absolute;top:28px;left:0;min-width:218px;padding:5px 0;background:#fff;color:#171717;border:1px solid #aeb8c4;box-shadow:2px 4px 12px #0005;display:grid;gap:0;font:13px "Segoe UI",Arial,sans-serif}
+#nostalgicMenuBar .menu-panel button{border:0;background:transparent;color:#171717;text-align:left;padding:7px 28px 7px 34px;font:inherit;white-space:nowrap;cursor:default}
+#nostalgicMenuBar .menu-panel button:hover{background:#e5effb;outline:1px solid #b8cde5}
+#nostalgicMenuBar .menu-panel button:disabled{color:#999}
+#nostalgicMenuBar .menu-separator{height:1px;background:#dedede;margin:4px 8px}
+#nostalgicMenuBar .menu-panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 6px 14px;white-space:nowrap}
+#nostalgicMenuBar .menu-panel select{max-width:132px;padding:3px 5px;border:1px solid #aeb8c4;background:#fff;color:#171717;font:12px "Segoe UI",Arial,sans-serif}
+#nostalgicMenuBar .menu-panel .menu-note{padding:7px 12px;color:#555;white-space:normal;max-width:245px;line-height:1.4}
+@media(max-width:520px){#nostalgicMenuBar{height:29px}#nostalgicMenuBar .menu>summary{padding:0 8px;font-size:13px}#nostalgicMenuBar .menu-panel{min-width:195px}}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • RETRO COLLECTION</div><h1>Nostalgic Chess</h1><div class="tag">A classic match, brought back to life.</div></div><span class="header-mark">♜ &nbsp;♞ &nbsp;♜</span></header>
@@ -301,6 +316,30 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
   <p class="setup-note">Choose your opponent and settings, then enjoy the classic chess experience.</p>
  </section>
 </div>
+<nav id="nostalgicMenuBar" aria-label="Game menu">
+ <details class="menu"><summary>File</summary><div class="menu-panel">
+  <button type="button" data-menu-action="new">New game</button>
+  <button type="button" data-menu-action="arcade">Return to Arcade</button>
+  <div class="menu-separator"></div><button type="button" data-menu-action="fullscreen">Exit / enter full screen</button>
+ </div></details>
+ <details class="menu"><summary>Action</summary><div class="menu-panel">
+  <button type="button" data-menu-action="undo">Undo move</button>
+  <button type="button" data-menu-action="hint">Show hint</button>
+  <div class="menu-separator"></div>
+  <label>Opponent <select id="topMode"><option value="computer">Computer</option><option value="local">Two players</option></select></label>
+  <label>Difficulty <select id="topLevel"><option value="1">1 · Beginner</option><option value="2">2 · Casual</option><option value="3">3 · Learner</option><option value="4">4 · Club</option><option value="5">5 · Intermediate</option><option value="6">6 · Tactical</option><option value="7">7 · Advanced</option><option value="8">8 · Expert</option><option value="9">9 · Master</option><option value="10">10 · Titan</option></select></label>
+ </div></details>
+ <details class="menu"><summary>View</summary><div class="menu-panel">
+  <button type="button" data-menu-action="fullscreen">Full screen</button>
+  <div class="menu-separator"></div>
+  <label>Board finish <select id="topBoardTheme"><option value="classic">Classic</option><option value="marble">Marble</option><option value="wood">Walnut wood</option></select></label>
+  <label>Piece finish <select id="topPieceTheme"><option value="glass">Frosted glass</option><option value="porcelain">Porcelain</option><option value="wood">Carved wood</option></select></label>
+ </div></details>
+ <details class="menu"><summary>Help</summary><div class="menu-panel">
+  <div class="menu-note"><b>Nostalgic Chess</b><br/>Click a piece to see its legal moves. Blue squares are moves; red squares are captures. Checkmate ends the game.</div>
+  <div class="menu-separator"></div><button type="button" data-menu-action="about">About Nostalgic Chess</button>
+ </div></details>
+</nav>
 <div class="layout">
 <section class="game-column">
  
@@ -415,7 +454,16 @@ document.getElementById('startChess').addEventListener('click',()=>{
  document.body.style.overflow='auto';
  if(window.resizeChess3D)window.resizeChess3D();
 });
-window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null,check:inCheck(board,turn)?locateKing(board,turn):null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
+
+// Windows-style menu commands and visible control bindings.
+(()=>{
+ const bar=document.getElementById('nostalgicMenuBar');
+ const bind=(topId,hiddenId)=>{const top=document.getElementById(topId),hidden=document.getElementById(hiddenId);if(!top||!hidden)return;top.value=hidden.value;top.addEventListener('change',()=>{hidden.value=top.value;hidden.dispatchEvent(new Event('change',{bubbles:true}))});hidden.addEventListener('change',()=>{top.value=hidden.value})};
+ bind('topMode','mode');bind('topLevel','level');bind('topBoardTheme','boardTheme');bind('topPieceTheme','pieceTheme');
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-menu-action]');if(!b)return;const action=b.dataset.menuAction; if(action==='new')document.getElementById('new').click();if(action==='undo')document.getElementById('undo').click();if(action==='hint')document.getElementById('hint').click();if(action==='fullscreen')document.getElementById('fullscreen').click();if(action==='arcade')location.href='index.html';if(action==='about')alert('Nostalgic Chess — a classic 3D chess experience from Ultimate Arcade.');bar.querySelectorAll('details[open]').forEach(d=>d.open=false)});
+ document.addEventListener('click',e=>{if(!bar.contains(e.target))bar.querySelectorAll('details[open]').forEach(d=>d.open=false)});
+})();
+\nwindow.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null,check:inCheck(board,turn)?locateKing(board,turn):null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
 </script>
 <script type="importmap">
 {
