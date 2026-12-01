@@ -282,20 +282,20 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
 .result-card button{margin:5px;padding:11px 20px;border-radius:10px;border:1px solid #c7aa70;background:#d8bd83;color:#172433;font-weight:900;cursor:pointer}
 .result-card button:last-child{background:transparent;color:#e7e3d7;border-color:#7893a3}
 /* Windows-style menu bar */
-#nostalgicMenuBar{display:none!important;position:fixed;z-index:10020;top:0;left:0;right:0;height:29px;align-items:stretch;gap:2px;padding:0 5px;background:#f7f7f7;color:#171717;border-bottom:1px solid #a9a9a9;box-shadow:0 1px 3px #0002;font:14px "Segoe UI",Arial,sans-serif;user-select:none}
+#nostalgicMenuBar{display:none!important;position:fixed;z-index:10020;top:0;left:0;right:0;height:36px;align-items:stretch;gap:3px;padding:0 12px;background:linear-gradient(110deg,#061827f5,#12334cf5 52%,#071827f5);color:#eaf5fa;border-bottom:1px solid #668ca8aa;box-shadow:0 3px 14px #0006,inset 0 1px #ffffff18;font:14px "Segoe UI",Arial,sans-serif;user-select:none;backdrop-filter:blur(12px)}
 #nostalgicMenuBar .menu{position:relative;display:flex;align-items:stretch}
 #nostalgicMenuBar .menu>summary{list-style:none;display:flex;align-items:center;padding:0 10px;cursor:default;outline:none}
 #nostalgicMenuBar .menu>summary::-webkit-details-marker{display:none}
-#nostalgicMenuBar .menu>summary:hover,#nostalgicMenuBar .menu[open]>summary{background:#e5edf7;outline:1px solid #c4d5e9}
-#nostalgicMenuBar .menu-panel{position:absolute;top:28px;left:0;min-width:218px;padding:5px 0;background:#fff;color:#171717;border:1px solid #aeb8c4;box-shadow:2px 4px 12px #0005;display:grid;gap:0;font:13px "Segoe UI",Arial,sans-serif}
-#nostalgicMenuBar .menu-panel button{border:0;background:transparent;color:#171717;text-align:left;padding:7px 28px 7px 34px;font:inherit;white-space:nowrap;cursor:default}
-#nostalgicMenuBar .menu-panel button:hover{background:#e5effb;outline:1px solid #b8cde5}
+#nostalgicMenuBar .menu>summary:hover,#nostalgicMenuBar .menu[open]>summary{background:#315a76;outline:1px solid #83b5ce;border-radius:5px}
+#nostalgicMenuBar .menu-panel{position:absolute;top:35px;left:0;min-width:218px;padding:5px 0;background:linear-gradient(145deg,#17364e,#0b2032);color:#edf7fb;border:1px solid #668ca8;box-shadow:2px 6px 18px #0008;display:grid;gap:0;font:13px "Segoe UI",Arial,sans-serif}
+#nostalgicMenuBar .menu-panel button{border:0;background:transparent;color:#edf7fb;text-align:left;padding:7px 28px 7px 34px;font:inherit;white-space:nowrap;cursor:default}
+#nostalgicMenuBar .menu-panel button:hover{background:#315a76;outline:1px solid #83b5ce}
 #nostalgicMenuBar .menu-panel button:disabled{color:#999}
-#nostalgicMenuBar .menu-separator{height:1px;background:#dedede;margin:4px 8px}
+#nostalgicMenuBar .menu-separator{height:1px;background:#668ca8;margin:4px 8px}
 #nostalgicMenuBar .menu-panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 6px 14px;white-space:nowrap}
-#nostalgicMenuBar .menu-panel select{max-width:132px;padding:3px 5px;border:1px solid #aeb8c4;background:#fff;color:#171717;font:12px "Segoe UI",Arial,sans-serif}
-#nostalgicMenuBar .menu-panel .menu-note{padding:7px 12px;color:#555;white-space:normal;max-width:245px;line-height:1.4}
-@media(max-width:520px){#nostalgicMenuBar{height:29px}#nostalgicMenuBar .menu>summary{padding:0 8px;font-size:13px}#nostalgicMenuBar .menu-panel{min-width:195px}}
+#nostalgicMenuBar .menu-panel select{max-width:132px;padding:3px 5px;border:1px solid #668ca8;border-radius:5px;background:#081d30;color:#f2f8fb;font:12px "Segoe UI",Arial,sans-serif}
+#nostalgicMenuBar .menu-panel .menu-note{padding:7px 12px;color:#c2d8e5;white-space:normal;max-width:245px;line-height:1.4}
+.menu-game-title{margin-left:auto;align-self:center;padding-right:9px;color:#f2dfb1;font:800 13px Cinzel,serif;letter-spacing:1.6px;text-shadow:0 1px 12px #e8d7a055;white-space:nowrap}@media(max-width:520px){#nostalgicMenuBar{height:34px;padding:0 5px;gap:0}#nostalgicMenuBar .menu>summary{padding:0 7px;font-size:12px}#nostalgicMenuBar .menu-panel{top:33px;min-width:190px}.menu-game-title{font-size:10px;letter-spacing:.7px;padding-right:4px}}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • RETRO COLLECTION</div><h1>Nostalgic Chess</h1><div class="tag">A classic match, brought back to life.</div></div><span class="header-mark">♜ &nbsp;♞ &nbsp;♜</span></header>
@@ -339,6 +339,7 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
   <div class="menu-note"><b>Nostalgic Chess</b><br/>Click a piece to see its legal moves. Blue squares are moves; red squares are captures. Checkmate ends the game.</div>
   <div class="menu-separator"></div><button type="button" data-menu-action="about">About Nostalgic Chess</button>
  </div></details>
+ <div class="menu-game-title">♞ &nbsp; NOSTALGIC CHESS</div>
 </nav>
 <div class="layout">
 <section class="game-column">
