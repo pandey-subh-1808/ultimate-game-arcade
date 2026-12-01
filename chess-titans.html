@@ -282,7 +282,7 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
 .result-card button{margin:5px;padding:11px 20px;border-radius:10px;border:1px solid #c7aa70;background:#d8bd83;color:#172433;font-weight:900;cursor:pointer}
 .result-card button:last-child{background:transparent;color:#e7e3d7;border-color:#7893a3}
 /* Windows-style menu bar */
-#nostalgicMenuBar{position:fixed;z-index:10020;top:0;left:0;right:0;height:29px;display:flex;align-items:stretch;gap:2px;padding:0 5px;background:#f7f7f7;color:#171717;border-bottom:1px solid #a9a9a9;box-shadow:0 1px 3px #0002;font:14px "Segoe UI",Arial,sans-serif;user-select:none}
+#nostalgicMenuBar{display:none;position:fixed;z-index:10020;top:0;left:0;right:0;height:29px;display:flex;align-items:stretch;gap:2px;padding:0 5px;background:#f7f7f7;color:#171717;border-bottom:1px solid #a9a9a9;box-shadow:0 1px 3px #0002;font:14px "Segoe UI",Arial,sans-serif;user-select:none}
 #nostalgicMenuBar .menu{position:relative;display:flex;align-items:stretch}
 #nostalgicMenuBar .menu>summary{list-style:none;display:flex;align-items:center;padding:0 10px;cursor:default;outline:none}
 #nostalgicMenuBar .menu>summary::-webkit-details-marker{display:none}
@@ -451,6 +451,7 @@ document.getElementById('startChess').addEventListener('click',()=>{
  });
  newGame();
  document.getElementById('setupScreen').hidden=true;
+ document.getElementById('nostalgicMenuBar').style.display='flex';
  document.body.style.overflow='auto';
  if(window.resizeChess3D)window.resizeChess3D();
 });
