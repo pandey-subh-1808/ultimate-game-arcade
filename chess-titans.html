@@ -259,6 +259,18 @@ header{width:100%;min-height:48px!important;flex:0 0 auto!important;margin:0!imp
  .board,.three-stage{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:1!important}
  .three-stage{border:4px solid #c6b58a!important;border-radius:5px!important}
 }
+
+/* Laptop: remove the framed, floating-window look and use the entire viewport */
+@media(min-width:761px){
+ html,body,body>main.shell{width:100%!important;height:100dvh!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ body>main.shell{position:fixed!important;inset:0!important;display:block!important}
+ body>main.shell>.layout{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important}
+ body>main.shell>.layout>.game-column{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important}
+ body>main.shell>.layout>.game-column>.board-wrap{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:100vw!important;min-height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#0b2639!important;box-shadow:none!important;perspective:none!important}
+ body>main.shell>.layout>.game-column>.board-wrap>#threeStage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 42%,#173d55 0%,#0b2639 70%,#061522 100%)!important;box-shadow:none!important;aspect-ratio:auto!important}
+ body>main.shell>.layout>.game-column>.board-wrap>#threeStage>canvas{width:100%!important;height:100%!important}
+ body>main.shell>.layout>.game-column>.board-wrap>#board{display:none!important}
+}
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • RETRO COLLECTION</div><h1>Nostalgic Chess</h1><div class="tag">A classic match, brought back to life.</div></div><span class="header-mark">♜ &nbsp;♞ &nbsp;♜</span></header>
@@ -356,7 +368,7 @@ try {
  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
  const stage=document.getElementById('threeStage'),wrap=document.querySelector('.board-wrap');
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x102b40);
- const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,10.2,13.2);
+ const camera=new THREE.PerspectiveCamera(29,1,.1,100);camera.position.set(0,9.5,12.2);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;stage.appendChild(renderer.domElement);
  camera.lookAt(0,.15,0);
  scene.add(new THREE.HemisphereLight(0xe9f4ff,0x30251c,1.45));
