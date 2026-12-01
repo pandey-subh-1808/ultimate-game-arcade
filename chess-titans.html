@@ -136,19 +136,25 @@ header{flex:0 0 auto;margin-bottom:8px;min-height:44px}
  .board-wrap{width:min(100%,calc(68dvh - 78px))!important;height:min(100%,calc(68dvh - 78px))!important}
 }
 
-/* Desktop-only computer mode repair: use the full upper stage for the board */
+/* Computer mode: larger centered board, compact move records — do not alter local 2-player mode */
 @media(min-width:761px){
- body[data-playmode="computer"] .shell{width:min(1500px,100%)}
- body[data-playmode="computer"] .layout{height:calc(100dvh - 150px)!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,68fr) minmax(0,32fr)!important;gap:8px!important}
- body[data-playmode="computer"] .game-column{grid-template-rows:minmax(0,1fr) auto auto!important;gap:7px!important}
- body[data-playmode="computer"] .board-wrap{width:min(78dvh - 65px,70vw)!important;height:min(78dvh - 65px,70vw)!important;max-width:none!important;padding:6px!important;margin:0 auto!important}
- body[data-playmode="computer"] .three-stage,body[data-playmode="computer"] .board{width:100%!important;height:100%!important;aspect-ratio:1}
- body[data-playmode="computer"] .records-card{min-height:0!important;height:100%!important}
+ body[data-playmode="computer"] .shell{width:min(1600px,100%);margin:0 auto}
+ body[data-playmode="computer"] .layout{height:calc(100dvh - 150px)!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,80fr) minmax(0,20fr)!important;gap:7px!important}
+ body[data-playmode="computer"] .game-column{grid-template-rows:minmax(0,1fr) auto auto!important;gap:5px!important;align-content:stretch}
+ body[data-playmode="computer"] .board-wrap{width:min(85dvh - 120px,78vw)!important;height:min(85dvh - 120px,78vw)!important;max-width:none!important;max-height:100%!important;padding:5px!important;margin:0 auto!important;align-self:center}
+ body[data-playmode="computer"] .three-stage,body[data-playmode="computer"] .board{width:100%!important;height:100%!important;max-width:100%!important;aspect-ratio:1}
+ body[data-playmode="computer"] .status{padding:5px 10px;min-height:30px}
+ body[data-playmode="computer"] .play-actions{gap:6px}
+ body[data-playmode="computer"] .play-actions .action{padding:7px 10px}
+ body[data-playmode="computer"] .records-card{min-height:0!important;height:100%!important;padding:7px 12px!important;grid-template-rows:auto minmax(0,1fr)!important}
  body[data-playmode="computer"] .records-card .moves{min-height:0!important;height:100%!important;max-height:none!important}
+ body[data-playmode="computer"] .records-card .howto{display:none}
 }
-/* Darker legal destination markers on the 2D fallback board */
-.sq.move:after{background:#123b25dd!important;box-shadow:0 0 0 2px #d2e6c755}
-.sq.capture:after{border-color:#8c3d20!important}
+/* Dark, clearly visible legal-destination markers on both renderers */
+.sq.move:after{background:#071b12f2!important;box-shadow:0 0 0 2px #b6c9b855}
+.sq.capture:after{border-color:#743018!important}
+/* Deepen the 3D legal-move marker so it contrasts against both board colours */
+
 </style></head>
 <body><main class="shell">
 <header><button class="back" onclick="location.href='index.html'">← ARCADE</button><div class="brand"><div class="eyebrow">ULTIMATE ARCADE • CLASSIC EDITION</div><h1>Chess Titans</h1><div class="tag">A little Windows 7 nostalgia. A lot of strategy.</div></div></header>
@@ -264,7 +270,7 @@ try {
   black:new THREE.MeshPhysicalMaterial({color:0x172b3a,metalness:.72,roughness:.19,clearcoat:1,clearcoatRoughness:.1}),
   gold:new THREE.MeshStandardMaterial({color:0xc7a66a,metalness:.78,roughness:.22}),
   select:new THREE.MeshBasicMaterial({color:0x49e5d1,transparent:true,opacity:.33}),
-  move:new THREE.MeshBasicMaterial({color:0x17472b,transparent:true,opacity:.96,depthWrite:false})
+  move:new THREE.MeshBasicMaterial({color:0x07170f,transparent:true,opacity:1,depthWrite:false})
  };
  const boardBase=new THREE.Mesh(new THREE.BoxGeometry(9.45,.5,9.45),new THREE.MeshStandardMaterial({color:0x493323,roughness:.29,metalness:.38}));boardBase.position.y=-.29;boardBase.castShadow=true;boardBase.receiveShadow=true;root.add(boardBase);
  const bevel=new THREE.Mesh(new THREE.BoxGeometry(9.32,.12,9.32),new THREE.MeshStandardMaterial({color:0xc4a66d,metalness:.72,roughness:.23}));bevel.position.y=-.015;root.add(bevel);
