@@ -25,7 +25,7 @@ html,body{height:100%;background:radial-gradient(ellipse at 50% 115%,#6a2178 0,#
 .card .em{font-size:38px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 .card b{display:block;font:400 17px Bungee,sans-serif;letter-spacing:.5px}
 .card small{display:block;font-weight:700;font-size:12px;opacity:.9;margin-top:2px}
-.c1{background:linear-gradient(135deg,#12b886,#0c7a8a)}.c2{background:linear-gradient(135deg,#ff4f8b,#c2255c)}.c3{background:linear-gradient(135deg,#4c6ef5,#7048e8)}
+.c1{background:linear-gradient(135deg,#12b886,#0c7a8a)}.c2{background:linear-gradient(135deg,#ff4f8b,#c2255c)}.c3{background:linear-gradient(135deg,#4c6ef5,#7048e8)}.c4{background:linear-gradient(135deg,#9a7846,#344c68)}
 .btn{width:100%;padding:14px;border:0;border-radius:16px;background:var(--sun);color:#3a2300;font:400 16px Bungee,sans-serif;cursor:pointer;box-shadow:0 5px 0 #b57f00}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b57f00}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--edge);font-size:13px;padding:10px;margin-top:8px}
@@ -98,6 +98,7 @@ canvas{display:block;touch-action:none}
     <button class="card c1" data-g="snake"><span class="em">🐍</span><span><b>Snake</b><small id="best">Eat, grow, don't crash</small></span></button>
     <button class="card c2" data-g="mine"><span class="em">💣</span><span><b>Mine-Tac-Toe</b><small>Dodge a mine, then place your mark</small></span></button>
     <button class="card c3" data-g="ttt"><span class="em">❌</span><span><b>Tic-Tac-Toe</b><small>Two players, one phone</small></span></button>
+    <button class="card c4" data-g="chess"><span class="em">♟️</span><span><b>Chess Titans</b><small>Classic 3D-era chess nostalgia</small></span></button>
   </section>
 
   <section id="setup" class="screen hidden">
@@ -146,7 +147,9 @@ function overlay(o){
   $('#ovp').onclick=()=>{hideOv();o.pf()};$('#ovq').onclick=home;
 }
 $('#back').onclick=home;
-$$('.card').forEach(c=>c.onclick=()=>{const g=c.dataset.g;cur=g;
+$('.card').forEach(c=>c.onclick=()=>{const g=c.dataset.g;
+  if(g==='chess'){location.href='chess-titans.html';return}
+  cur=g;
   if(g==='snake'){go('setup','SNAKE');renderLists()}
   else if(g==='mine'){go('tt','MINE-TAC-TOE');tally={X:0,O:0,D:0};newMine()}
   else{go('tt','TIC-TAC-TOE');tally={X:0,O:0,D:0};newC()}});
