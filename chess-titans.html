@@ -704,7 +704,7 @@ try {
  }
  window.syncChess3D=sync;sync();buildLabels();wrap.classList.add('three-ready');
 
-  const resizeStage=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}};
+  const resizeStage=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=window.matchMedia('(max-width:900px)').matches?39:29;camera.updateProjectionMatrix()}};
   window.resizeChess3D=resizeStage;new ResizeObserver(resizeStage).observe(stage);resizeStage();
 
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
