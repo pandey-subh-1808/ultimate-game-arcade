@@ -531,7 +531,7 @@ try {
  }
  const keyOf=(r,c)=>r+','+c,positionOf=(r,c)=>new THREE.Vector3((c-3.5)*1.115,.18,(r-3.5)*1.115);
  const pieceAt=new Map(),squareAt=new Map();for(const q of squareMeshes)squareAt.set(keyOf(q.userData.r,q.userData.c),q);
- function removePiece(k){const p=pieceAt.get(k);if(p){pieces.remove(p);pieceAt.delete(k)}}
+ function disposePiece(obj){obj.traverse(child=>{if(child.geometry)child.geometry.dispose()})}function removePiece(k){const p=pieceAt.get(k);if(p){pieces.remove(p);disposePiece(p);pieceAt.delete(k)}}
  function createPiece(p,r,c){const obj=makePiece(p);obj.position.copy(positionOf(r,c));pieces.add(obj);pieceAt.set(keyOf(r,c),obj);return obj}
  let previousBoard=null,previousFlip=null,previousSignature='',coordinates=true,boardTurnAnimation=0;
  function orbitCameraForTurn(flipped){const pos=camera.position.clone(),radius=Math.hypot(pos.x,pos.z),height=pos.y,from=Math.atan2(pos.x,pos.z),target=flipped?Math.PI:0,delta=Math.atan2(Math.sin(target-from),Math.cos(target-from)),start=performance.now(),duration=400,token=++boardTurnAnimation;function tick(now){if(token!==boardTurnAnimation)return;const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t),a=from+delta*ease;camera.position.set(radius*Math.sin(a),height,radius*Math.cos(a));camera.lookAt(0,.15,0);if(t<1)requestAnimationFrame(tick);else{camera.position.set(radius*Math.sin(target),height,radius*Math.cos(target));camera.lookAt(0,.15,0)}}requestAnimationFrame(tick)}
@@ -552,7 +552,7 @@ try {
    if(moving&&movingCode!=='.'){
     // Keep the moving mesh alive, remove only a captured target, and animate into place.
     removePiece(dst);pieceAt.delete(src);
-    if(targetCode!==movingCode){pieces.remove(moving);const promotedPiece=createPiece(targetCode,to[0],to[1]);promotedPiece.userData.ch=targetCode}
+    if(targetCode!==movingCode){pieces.remove(moving);disposePiece(moving);const promotedPiece=createPiece(targetCode,to[0],to[1]);promotedPiece.userData.ch=targetCode}
     else{moving.userData.ch=movingCode;pieceAt.set(dst,moving);animatePiece(moving,positionOf(to[0],to[1]),260)}
    }
    // En-passant removes the pawn beside the destination square.
