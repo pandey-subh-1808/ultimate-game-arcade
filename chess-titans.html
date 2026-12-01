@@ -487,22 +487,22 @@ try {
  const fill=new THREE.DirectionalLight(0x9bc9e8,.7);fill.position.set(7,6,-6);scene.add(fill);
  const root=new THREE.Group();scene.add(root);const pieces=new THREE.Group();root.add(pieces);const highlights=new THREE.Group();root.add(highlights);const labels=new THREE.Group();root.add(labels);
  const mats={
-  light:new THREE.MeshStandardMaterial({color:0xe8e3d1,roughness:.82,metalness:0}),
-  dark:new THREE.MeshStandardMaterial({color:0x557b87,roughness:.82,metalness:0}),
+  light:new THREE.MeshPhysicalMaterial({color:0xece8dc,roughness:.28,metalness:.035,clearcoat:.72,clearcoatRoughness:.2}),
+  dark:new THREE.MeshPhysicalMaterial({color:0x527b87,roughness:.3,metalness:.045,clearcoat:.68,clearcoatRoughness:.22}),
   white:new THREE.MeshStandardMaterial({color:0xcdb88f,metalness:0,roughness:1}),
   black:new THREE.MeshStandardMaterial({color:0x3a2619,metalness:0,roughness:1}),
   trimWhite:new THREE.MeshStandardMaterial({color:0xbda77e,roughness:1,metalness:0}),
   trimBlack:new THREE.MeshStandardMaterial({color:0x60432b,roughness:1,metalness:0}),
-  gold:new THREE.MeshStandardMaterial({color:0x9b8052,metalness:.12,roughness:.78}),
-  select:new THREE.MeshBasicMaterial({color:0xd8bd58,transparent:true,opacity:.42,depthWrite:false}),
-  move:new THREE.MeshBasicMaterial({color:0x168bd8,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide}),
-  last:new THREE.MeshBasicMaterial({color:0xffd34e,transparent:true,opacity:.38,depthWrite:false,side:THREE.DoubleSide}),
-  selected:new THREE.MeshBasicMaterial({color:0xffd34e,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide}),
-  check:new THREE.MeshBasicMaterial({color:0xe52e45,transparent:true,opacity:.58,depthWrite:false,side:THREE.DoubleSide})
+  gold:new THREE.MeshPhysicalMaterial({color:0xa98a52,metalness:.22,roughness:.3,clearcoat:.55,clearcoatRoughness:.2}),
+  select:new THREE.MeshPhysicalMaterial({color:0xf3cf55,transparent:true,opacity:.58,roughness:.2,metalness:.06,clearcoat:.85,clearcoatRoughness:.12,depthWrite:false,side:THREE.DoubleSide}),
+  move:new THREE.MeshPhysicalMaterial({color:0x20a9f4,transparent:true,opacity:.62,roughness:.18,metalness:.08,clearcoat:.9,clearcoatRoughness:.1,depthWrite:false,side:THREE.DoubleSide}),
+  last:new THREE.MeshPhysicalMaterial({color:0xffdf55,transparent:true,opacity:.56,roughness:.18,metalness:.08,clearcoat:.9,clearcoatRoughness:.1,depthWrite:false,side:THREE.DoubleSide}),
+  selected:new THREE.MeshPhysicalMaterial({color:0xffcf32,transparent:true,opacity:.7,roughness:.16,metalness:.08,clearcoat:1,clearcoatRoughness:.08,depthWrite:false,side:THREE.DoubleSide}),
+  check:new THREE.MeshPhysicalMaterial({color:0xf02e4f,transparent:true,opacity:.68,roughness:.18,metalness:.06,clearcoat:.9,clearcoatRoughness:.1,depthWrite:false,side:THREE.DoubleSide})
  };
  const boardBase=new THREE.Mesh(new THREE.BoxGeometry(9.45,.5,9.45),new THREE.MeshStandardMaterial({color:0x493323,roughness:.82,metalness:0}));boardBase.position.y=-.29;boardBase.castShadow=true;boardBase.receiveShadow=true;root.add(boardBase);
  const bevel=new THREE.Mesh(new THREE.BoxGeometry(9.32,.12,9.32),new THREE.MeshStandardMaterial({color:0xb3945f,metalness:.08,roughness:.78}));bevel.position.y=-.015;root.add(bevel);
- const playingSurface=new THREE.Mesh(new THREE.BoxGeometry(8.94,.12,8.94),new THREE.MeshStandardMaterial({color:0x8d7957,roughness:.42}));playingSurface.position.y=.04;root.add(playingSurface);
+ const playingSurface=new THREE.Mesh(new THREE.BoxGeometry(8.94,.12,8.94),new THREE.MeshPhysicalMaterial({color:0x9b835c,roughness:.24,metalness:.08,clearcoat:.8,clearcoatRoughness:.16}));playingSurface.position.y=.04;root.add(playingSurface);
  const squareMeshes=[];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
   const q=new THREE.Mesh(new THREE.BoxGeometry(1.115,.075,1.115),((r+c)%2===0)?mats.light:mats.dark);
