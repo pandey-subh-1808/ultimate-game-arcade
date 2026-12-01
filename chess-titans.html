@@ -464,7 +464,8 @@ document.getElementById('startChess').addEventListener('click',()=>{
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-menu-action]');if(!b)return;const action=b.dataset.menuAction; if(action==='new')document.getElementById('new').click();if(action==='undo')document.getElementById('undo').click();if(action==='hint')document.getElementById('hint').click();if(action==='fullscreen')document.getElementById('fullscreen').click();if(action==='arcade')location.href='index.html';if(action==='about')alert('Nostalgic Chess — a classic 3D chess experience from Ultimate Arcade.');bar.querySelectorAll('details[open]').forEach(d=>d.open=false)});
  document.addEventListener('click',e=>{if(!bar.contains(e.target))bar.querySelectorAll('details[open]').forEach(d=>d.open=false)});
 })();
-\nwindow.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null,check:inCheck(board,turn)?locateKing(board,turn):null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
+
+window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null,check:inCheck(board,turn)?locateKing(board,turn):null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
 </script>
 <script type="importmap">
 {
