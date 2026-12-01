@@ -336,7 +336,7 @@ function tap(r,c){if(gameOver||thinking||(turn==='b'&&$('#mode').value==='comput
 function promotion(m){const s=turn,choices=['q','r','b','n'];$('#promopieces').innerHTML='';for(const x of choices){const b=document.createElement('button');b.textContent=glyph[s==='w'?x.toUpperCase():x];b.onclick=()=>{$('#promotion').classList.add('hidden');move({...m,promo:x})};$('#promopieces').append(b)}$('#promotion').classList.remove('hidden')}
 function evaluate(b){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p!=='.'){const v=value[p.toLowerCase()]+(p.toLowerCase()==='p'?(p===p.toUpperCase()?(6-r)*5:(r-1)*5):0);score+=(side(p)==='b'?v:-v)}}return score}
 function minimax(b,s,st,depth,alpha,beta){const ms=legalMoves(b,s,st);if(!ms.length)return inCheck(b,s)?(s==='b'?-30000-depth:30000+depth):0;if(depth===0)return evaluate(b);ms.sort((a,z)=>((b[z.to[0]][z.to[1]]!=='.'?value[b[z.to[0]][z.to[1]].toLowerCase()]:0)-(b[a.to[0]][a.to[1]]!=='.'?value[b[a.to[0]][a.to[1]].toLowerCase()]:0)));if(s==='b'){let best=-Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'w',x.state,depth-1,alpha,beta);best=Math.max(best,v);alpha=Math.max(alpha,v);if(beta<=alpha)break}return best}else{let best=Infinity;for(const m of ms){const x=apply(b,m,st),v=minimax(x.board,'b',x.state,depth-1,alpha,beta);best=Math.min(best,v);beta=Math.min(beta,v);if(beta<=alpha)break}return best}}
-function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;return}const level=Number($('#level').value)||5;let chosen;if(level<=2)chosen=ms[Math.random()*ms.length|0];else{let best=Infinity,candidates=[];const depth=level<=5?1:level<=8?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,-Infinity,Infinity);if(score<best){best=score;candidates=[m]}else if(score===best)candidates.push(m)}chosen=candidates[Math.random()*candidates.length|0];if(level<=4&&Math.random()<.22)chosen=ms[Math.random()*ms.length|0]}thinking=false;move(chosen)},220)}
+function computerMove(){thinking=true;$('#status').textContent='Computer is thinking…';$('#turnnote').textContent='Computer thinking';$('#undo').disabled=true;setTimeout(()=>{const ms=legalMoves(board,'b',{castle,ep});if(!ms.length){thinking=false;return}const level=Number($('#level').value)||5;let chosen;if(level<=2)chosen=ms[Math.random()*ms.length|0];else{let best=Infinity,candidates=[];const depth=level<=5?1:level<=8?2:3;for(const m of ms){const x=apply(board,m,{castle,ep}),score=minimax(x.board,'w',x.state,depth,-Infinity,Infinity);if(score<best){best=score;candidates=[m]}else if(score===best)candidates.push(m)}chosen=candidates[Math.random()*candidates.length|0];if(level<=4&&Math.random()<.22)chosen=ms[Math.random()*ms.length|0]}thinking=false;move(chosen)},70)}
 function newGame(){document.body.dataset.playmode=$('#mode').value;board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
 $('#new').onclick=newGame;const fullBtn=$('#fullscreen');if(fullBtn){const syncFull=()=>{fullBtn.textContent=document.fullscreenElement?'⛶  Exit full screen':'⛶  Full screen'};fullBtn.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();syncFull()}catch(err){fullBtn.textContent='Full screen unavailable'}};document.addEventListener('fullscreenchange',syncFull)}$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();
 
@@ -378,8 +378,8 @@ try {
  const mats={
   light:new THREE.MeshStandardMaterial({color:0xe8e3d1,roughness:.82,metalness:0}),
   dark:new THREE.MeshStandardMaterial({color:0x557b87,roughness:.82,metalness:0}),
-  white:new THREE.MeshStandardMaterial({color:0xe7dcc1,metalness:0,roughness:.88}),
-  black:new THREE.MeshStandardMaterial({color:0x392619,metalness:0,roughness:.9}),
+  white:new THREE.MeshStandardMaterial({color:0xcdb88f,metalness:0,roughness:1}),
+  black:new THREE.MeshStandardMaterial({color:0x3a2619,metalness:0,roughness:1}),
   gold:new THREE.MeshStandardMaterial({color:0x9b8052,metalness:.12,roughness:.78}),
   select:new THREE.MeshBasicMaterial({color:0xd8bd58,transparent:true,opacity:.42,depthWrite:false}),
   move:new THREE.MeshBasicMaterial({color:0x168bd8,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide}),
@@ -414,39 +414,58 @@ try {
  const porcelainAccent=new THREE.MeshStandardMaterial({color:0xb7a27b,metalness:0,roughness:.9});
  function makePiece(ch){
   const white=ch===ch.toUpperCase(),mat=white?mats.white:mats.black,t=ch.toLowerCase(),g=new THREE.Group();
-  // Traditional Staunton-inspired silhouettes matching the supplied reference.
+  // Re-sculpted matte wood set: broader turned bases, carved collars and distinctive silhouettes.
+  const darkWood=white?new THREE.MeshStandardMaterial({color:0x80613f,roughness:1,metalness:0}):new THREE.MeshStandardMaterial({color:0x24160f,roughness:1,metalness:0});
+  const accent=white?new THREE.MeshStandardMaterial({color:0xd9c49a,roughness:1,metalness:0}):new THREE.MeshStandardMaterial({color:0x60432b,roughness:1,metalness:0});
+  const bead=(x,y,z,r,m=mat)=>sphere(x,y,z,r,r,r,m,g);
+  const collar=(y,r,h=.045,m=mat)=>cyl(r,r,h,m,g,y,48);
+  const turned=(profile,segments=56)=>lathe(profile,mat,g,segments);
   base(g,mat);
-  const bead=(x,y,z,r,material=mat)=>sphere(x,y,z,r,r,r,material,g);
-  const collar=(y,r,h=.045)=>cyl(r,r,h,mat,g,y,48);
+  // Two fine turned rings give the broad wooden foot a carved, furniture-like edge.
+  collar(.105,.405,.025,accent);collar(.245,.245,.025,accent);
   if(t==='p'){
-   lathe([[.15,.43],[.17,.48],[.155,.53],[.115,.59],[.105,.68],[.13,.75],[.16,.81],[.145,.86],[.11,.9],[.075,.93],[0,.94]],mat,g,48);
-   collar(.53,.17,.035);collar(.83,.16,.035);bead(0,1.075,0,.145);
+   turned([[.145,.43],[.19,.48],[.18,.54],[.13,.6],[.105,.69],[.12,.78],[.17,.84],[.16,.9],[.12,.94],[.075,.96],[0,.97]]);
+   collar(.55,.18,.045);collar(.84,.16,.04,accent);bead(0,1.105,0,.155);
   }
   if(t==='r'){
-   lathe([[.17,.43],[.2,.49],[.19,.56],[.16,.62],[.17,.7],[.23,.78],[.25,.86],[.25,.94]],mat,g,48);
-   collar(.57,.2);collar(.83,.25,.055);cyl(.29,.29,.12,mat,g,1.0,48);cyl(.265,.29,.055,mat,g,1.085,48);
-   for(let i=0;i<8;i++){const a=i*Math.PI/4,merlon=new THREE.Mesh(new THREE.BoxGeometry(.13,.17,.14),mat);merlon.position.set(Math.cos(a)*.19,1.19,Math.sin(a)*.19);merlon.castShadow=true;merlon.receiveShadow=true;g.add(merlon)}
+   turned([[.16,.43],[.205,.49],[.19,.56],[.16,.63],[.18,.73],[.24,.81],[.27,.9],[.27,.99]]);
+   collar(.58,.205);collar(.84,.26,.06,accent);cyl(.305,.305,.14,mat,g,1.045,48);cyl(.285,.305,.055,accent,g,1.14,48);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,block=new THREE.Mesh(new THREE.BoxGeometry(.145,.19,.15),mat);block.position.set(Math.cos(a)*.205,1.255,Math.sin(a)*.205);block.rotation.y=a;block.castShadow=true;g.add(block)}
+   cyl(.16,.18,.055,mat,g,1.17,40);
   }
   if(t==='n'){
-   lathe([[.17,.43],[.21,.49],[.2,.55],[.16,.61],[.13,.68],[.12,.75]],mat,g,48);collar(.56,.2);collar(.72,.13,.04);knightHead(g,mat,white);
+   // Raised neck and sculpted horse profile replace the old flat, generic head.
+   turned([[.16,.43],[.21,.49],[.2,.56],[.16,.63],[.145,.72],[.19,.81]]);
+   collar(.57,.205);collar(.76,.17,.05,accent);
+   const neck=sphere(0,.83,-.015,.19,.31,.18,mat,g);neck.rotation.z=-.16;
+   const profile=new THREE.Shape();profile.moveTo(-.19,.66);profile.quadraticCurveTo(-.24,.88,-.16,1.02);profile.lineTo(-.22,1.19);profile.quadraticCurveTo(-.23,1.27,-.14,1.29);profile.lineTo(-.065,1.21);profile.quadraticCurveTo(.035,1.29,.14,1.22);profile.lineTo(.22,1.1);profile.quadraticCurveTo(.27,1.02,.19,.94);profile.quadraticCurveTo(.13,.84,.08,.68);profile.closePath();
+   const headGeo=new THREE.ExtrudeGeometry(profile,{depth:.24,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.035});headGeo.translate(0,0,-.12);const head=new THREE.Mesh(headGeo,mat);head.castShadow=true;head.receiveShadow=true;g.add(head);
+   const muzzle=sphere(.12,.98,.015,.14,.085,.145,mat,g);muzzle.rotation.z=-.12;
+   const jaw=sphere(.055,.86,.04,.13,.07,.13,accent,g);
+   const ear1=new THREE.Mesh(new THREE.ConeGeometry(.07,.23,5),mat);ear1.position.set(-.13,1.29,0);ear1.rotation.z=-.22;g.add(ear1);
+   const ear2=new THREE.Mesh(new THREE.ConeGeometry(.055,.18,5),mat);ear2.position.set(.08,1.27,0);ear2.rotation.z=.18;g.add(ear2);
+   const mane=sphere(-.16,.93,-.035,.075,.3,.16,accent,g);mane.rotation.z=-.12;
+   sphere(.205,1.12,.13,.025,.025,.018,white?mats.black:mats.white,g);
+   for(let i=0;i<4;i++){const tuft=new THREE.ConeGeometry(.045,.13,5),m=new THREE.Mesh(tuft,accent);m.position.set(-.17,.83+i*.09,-.16);m.rotation.z=-.45;g.add(m)}
   }
   if(t==='b'){
-   lathe([[.17,.43],[.21,.5],[.18,.57],[.14,.64],[.12,.73],[.15,.81],[.19,.88],[.17,.94],[.12,1.0],[.085,1.07],[.055,1.14],[0,1.2]],mat,g,48);
-   collar(.59,.18);collar(.9,.18,.045);
-   const mitre=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat);mitre.position.y=1.13;mitre.scale.set(.14,.23,.14);mitre.castShadow=true;mitre.receiveShadow=true;g.add(mitre);
-   const slash=new THREE.Mesh(new THREE.BoxGeometry(.035,.27,.035),white?mats.black:porcelainAccent);slash.position.set(.045,1.14,.115);slash.rotation.z=-.42;slash.castShadow=true;g.add(slash);bead(0,1.38,0,.045,mats.gold);
+   turned([[.16,.43],[.21,.5],[.18,.58],[.14,.67],[.13,.77],[.17,.87],[.2,.97],[.17,1.05],[.11,1.13],[.065,1.23],[0,1.32]]);
+   collar(.6,.19);collar(.94,.2,.045,accent);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat);head.position.y=1.19;head.scale.set(.155,.24,.155);head.castShadow=true;g.add(head);
+   const slit=new THREE.Mesh(new THREE.BoxGeometry(.045,.29,.24),darkWood);slit.position.set(.01,1.2,.012);slit.rotation.z=-.4;g.add(slit);
+   bead(0,1.43,0,.055,accent);
   }
   if(t==='q'){
-   lathe([[.17,.43],[.21,.5],[.19,.57],[.145,.64],[.13,.73],[.16,.81],[.22,.88],[.24,.95],[.21,1.0],[.17,1.04]],mat,g,48);
-   collar(.59,.19);collar(.91,.23,.05);cyl(.2,.22,.07,mat,g,1.075,48);
-   const crown=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);crown.position.y=1.17;crown.scale.set(.19,.12,.19);crown.castShadow=true;g.add(crown);
-   for(let i=0;i<8;i++){const a=i*Math.PI/4,tip=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);tip.position.set(Math.cos(a)*.19,1.31,Math.sin(a)*.19);tip.castShadow=true;g.add(tip);const prong=new THREE.Mesh(new THREE.ConeGeometry(.042,.14,16),mat);prong.position.set(Math.cos(a)*.19,1.265,Math.sin(a)*.19);prong.castShadow=true;g.add(prong)}
-   bead(0,1.39,0,.055,mats.gold);
+   turned([[.16,.43],[.21,.5],[.19,.58],[.15,.67],[.14,.77],[.18,.87],[.24,.96],[.26,1.04],[.22,1.11],[.17,1.15]]);
+   collar(.6,.2);collar(.96,.25,.06,accent);cyl(.205,.235,.075,mat,g,1.19,48);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);crown.position.y=1.29;crown.scale.set(.205,.12,.205);g.add(crown);
+   for(let i=0;i<7;i++){const a=i*Math.PI*2/7,x=Math.cos(a)*.205,z=Math.sin(a)*.205,tip=new THREE.Mesh(new THREE.ConeGeometry(.052,.19,12),mat);tip.position.set(x,1.42,z);tip.rotation.z=Math.cos(a)*-.24;tip.rotation.x=Math.sin(a)*.24;tip.castShadow=true;g.add(tip)}
+   bead(0,1.52,0,.07,accent);
   }
   if(t==='k'){
-   lathe([[.17,.43],[.21,.5],[.19,.57],[.145,.64],[.13,.73],[.16,.82],[.22,.9],[.23,.98],[.19,1.04],[.15,1.09]],mat,g,48);
-   collar(.59,.19);collar(.94,.23,.055);cyl(.19,.21,.08,mat,g,1.13,48);bead(0,1.25,0,.115);
-   cyl(.038,.038,.32,mat,g,1.48,24);const cross=new THREE.Mesh(new THREE.BoxGeometry(.3,.055,.075),mat);cross.position.y=1.51;cross.castShadow=true;cross.receiveShadow=true;g.add(cross);
+   turned([[.16,.43],[.21,.5],[.19,.58],[.15,.67],[.14,.78],[.18,.88],[.24,.98],[.26,1.07],[.22,1.14],[.17,1.18]]);
+   collar(.6,.2);collar(1.0,.25,.06,accent);cyl(.205,.235,.085,mat,g,1.23,48);bead(0,1.34,0,.12);
+   cyl(.04,.04,.36,accent,g,1.53,24);const cross=new THREE.Mesh(new THREE.BoxGeometry(.32,.065,.085),accent);cross.position.y=1.57;cross.castShadow=true;g.add(cross);
   }
   return g;
  }
@@ -455,9 +474,9 @@ try {
  function removePiece(k){const p=pieceAt.get(k);if(p){pieces.remove(p);pieceAt.delete(k)}}
  function createPiece(p,r,c){const obj=makePiece(p);obj.position.copy(positionOf(r,c));pieces.add(obj);pieceAt.set(keyOf(r,c),obj);return obj}
  let previousBoard=null,previousFlip=null,previousSignature='',coordinates=true,boardTurnAnimation=0;
- function orbitCameraForTurn(flipped){const pos=camera.position.clone(),radius=Math.hypot(pos.x,pos.z),height=pos.y,from=Math.atan2(pos.x,pos.z),target=flipped?Math.PI:0,delta=Math.atan2(Math.sin(target-from),Math.cos(target-from)),start=performance.now(),duration=650,token=++boardTurnAnimation;function tick(now){if(token!==boardTurnAnimation)return;const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t),a=from+delta*ease;camera.position.set(radius*Math.sin(a),height,radius*Math.cos(a));camera.lookAt(0,.15,0);if(t<1)requestAnimationFrame(tick);else{camera.position.set(radius*Math.sin(target),height,radius*Math.cos(target));camera.lookAt(0,.15,0)}}requestAnimationFrame(tick)}
+ function orbitCameraForTurn(flipped){const pos=camera.position.clone(),radius=Math.hypot(pos.x,pos.z),height=pos.y,from=Math.atan2(pos.x,pos.z),target=flipped?Math.PI:0,delta=Math.atan2(Math.sin(target-from),Math.cos(target-from)),start=performance.now(),duration=400,token=++boardTurnAnimation;function tick(now){if(token!==boardTurnAnimation)return;const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t),a=from+delta*ease;camera.position.set(radius*Math.sin(a),height,radius*Math.cos(a));camera.lookAt(0,.15,0);if(t<1)requestAnimationFrame(tick);else{camera.position.set(radius*Math.sin(target),height,radius*Math.cos(target));camera.lookAt(0,.15,0)}}requestAnimationFrame(tick)}
  function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
- function animatePiece(obj,to,duration=430,onDone){const from=obj.position.clone(),start=performance.now(),lift=.42;function tick(now){const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t);obj.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*t)*lift,from.z+(to.z-from.z)*e);if(t<1)requestAnimationFrame(tick);else{obj.position.copy(to);obj.rotation.set(0,0,0);if(onDone)onDone()}}requestAnimationFrame(tick)}
+ function animatePiece(obj,to,duration=270,onDone){const from=obj.position.clone(),start=performance.now(),lift=.42;function tick(now){const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t);obj.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*t)*lift,from.z+(to.z-from.z)*e);if(t<1)requestAnimationFrame(tick);else{obj.position.copy(to);obj.rotation.set(0,0,0);if(onDone)onDone()}}requestAnimationFrame(tick)}
  function makeLabel(text,x,z,rotation){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,128,128);ctx.fillStyle='#4d5048';ctx.font='bold 62px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,64,64);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(x,.205,z);sprite.scale.set(.24,.24,1);sprite.material.rotation=rotation||0;labels.add(sprite)}
  function buildLabels(){clearGroup(labels);if(!coordinates)return;for(let i=0;i<8;i++){const file=String.fromCharCode(97+i),rank=String(8-i);makeLabel(file,(i-3.5)*1.115,4.53,0);makeLabel(rank,-4.53,(i-3.5)*1.115,0)}}
  function sync(){
@@ -476,7 +495,7 @@ try {
     pieceAt.delete(src);pieceAt.set(dst,moving);moving.userData.ch=movingCode;
     const destination=positionOf(to[0],to[1]);
     const promoted=targetCode!==movingCode;
-    animatePiece(moving,destination,460,()=>{
+    animatePiece(moving,destination,280,()=>{
      if(promoted){removePiece(dst);const promotedPiece=createPiece(targetCode,visualR,visualC);promotedPiece.userData.ch=targetCode}
     });
    }else{
@@ -489,7 +508,7 @@ try {
    // Castling moves the rook in the same smooth, lifted motion.
    if(movingCode.toLowerCase()==='k'&&Math.abs(to[1]-from[1])===2){
     const rookFrom=keyOf(from[0],to[1]>from[1]?7:0),rookTo=keyOf(from[0],to[1]>from[1]?5:3),rook=pieceAt.get(rookFrom);
-    if(rook){pieceAt.delete(rookFrom);pieceAt.set(rookTo,rook);const rr=from[0],rc=to[1]>from[1]?5:3;animatePiece(rook,positionOf(rr,rc),460)}
+    if(rook){pieceAt.delete(rookFrom);pieceAt.set(rookTo,rook);const rr=from[0],rc=to[1]>from[1]?5:3;animatePiece(rook,positionOf(rr,rc),280)}
    }
   }
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
