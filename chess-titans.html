@@ -318,8 +318,8 @@ try {
  const mats={
   light:new THREE.MeshStandardMaterial({color:0xe4d7b7,roughness:.31,metalness:.06}),
   dark:new THREE.MeshStandardMaterial({color:0x496675,roughness:.3,metalness:.22}),
-  white:new THREE.MeshPhysicalMaterial({color:0xe8edf0,metalness:.58,roughness:.2,clearcoat:1,clearcoatRoughness:.12}),
-  black:new THREE.MeshPhysicalMaterial({color:0x242629,metalness:.68,roughness:.24,clearcoat:1,clearcoatRoughness:.13}),
+  white:new THREE.MeshPhysicalMaterial({color:0xf1ead8,metalness:.04,roughness:.19,clearcoat:1,clearcoatRoughness:.08,ior:1.48,reflectivity:.48}),
+  black:new THREE.MeshPhysicalMaterial({color:0x24211e,metalness:.08,roughness:.2,clearcoat:1,clearcoatRoughness:.07,ior:1.5,reflectivity:.52}),
   gold:new THREE.MeshStandardMaterial({color:0xc7a66a,metalness:.78,roughness:.22}),
   select:new THREE.MeshBasicMaterial({color:0x49e5d1,transparent:true,opacity:.33}),
   move:new THREE.MeshBasicMaterial({color:0x07170f,transparent:true,opacity:1,depthWrite:false})
@@ -346,6 +346,9 @@ try {
   const mane=sphere(-.13,.77,-.025,.08,.29,.16,mat,g);mane.rotation.z=-.2;
   sphere(.14,1.055,.13,.022,.022,.018,white?mats.black:mats.white,g);
  }
+ // Porcelain finish inspired by the second Windows Chess Titans reference:
+ // warm ivory glazed porcelain versus deep espresso-black glazed porcelain.
+ const porcelainAccent=new THREE.MeshPhysicalMaterial({color:0xd8c8a5,metalness:.03,roughness:.24,clearcoat:.8,clearcoatRoughness:.12});
  function makePiece(ch){
   const white=ch===ch.toUpperCase(),mat=white?mats.white:mats.black,t=ch.toLowerCase(),g=new THREE.Group();
   // Traditional Staunton-inspired silhouettes matching the supplied reference.
@@ -368,7 +371,7 @@ try {
    lathe([[.17,.43],[.21,.5],[.18,.57],[.14,.64],[.12,.73],[.15,.81],[.19,.88],[.17,.94],[.12,1.0],[.085,1.07],[.055,1.14],[0,1.2]],mat,g,48);
    collar(.59,.18);collar(.9,.18,.045);
    const mitre=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat);mitre.position.y=1.13;mitre.scale.set(.14,.23,.14);mitre.castShadow=true;mitre.receiveShadow=true;g.add(mitre);
-   const slash=new THREE.Mesh(new THREE.BoxGeometry(.035,.27,.035),white?mats.black:mats.gold);slash.position.set(.045,1.14,.115);slash.rotation.z=-.42;slash.castShadow=true;g.add(slash);bead(0,1.38,0,.045,mats.gold);
+   const slash=new THREE.Mesh(new THREE.BoxGeometry(.035,.27,.035),white?mats.black:porcelainAccent);slash.position.set(.045,1.14,.115);slash.rotation.z=-.42;slash.castShadow=true;g.add(slash);bead(0,1.38,0,.045,mats.gold);
   }
   if(t==='q'){
    lathe([[.17,.43],[.21,.5],[.19,.57],[.145,.64],[.13,.73],[.16,.81],[.22,.88],[.24,.95],[.21,1.0],[.17,1.04]],mat,g,48);
