@@ -60,6 +60,13 @@ function computerMove(){thinking=true;$('#status').textContent='Computer is thin
 function newGame(){board=initial();turn='w';castle={K:1,Q:1,k:1,q:1};ep=null;selected=null;legal=[];history=[];snapshots=[];gameOver=false;thinking=false;render();$('#status').textContent='White to move';$('#turnnote').textContent='Your turn'}
 $('#new').onclick=newGame;$('#flip').onclick=()=>{flipped=!flipped;render()};$('#camera').oninput=e=>$('#board').style.setProperty('--tilt',e.target.value+'deg');$('#viewReset').onclick=()=>{$('#camera').value=7;$('#board').style.setProperty('--tilt','7deg')};$('#coords').onclick=()=>{showCoords=!showCoords;$('#coords').textContent='Coordinates: '+(showCoords?'ON':'OFF');$('#coords').setAttribute('aria-pressed',String(showCoords));render()};$('#boardTheme').onchange=e=>{document.body.dataset.board=e.target.value};$('#pieceTheme').onchange=e=>{document.body.dataset.pieces=e.target.value};$('#sound').onchange=e=>{soundOn=e.target.value==='on'};$('#undo').onclick=()=>{if(!snapshots.length||thinking)return;const x=snapshots.pop();board=x.board;turn=x.turn;castle=x.castle;ep=x.ep;history=x.history;gameOver=false;selected=null;legal=[];if($('#mode').value==='computer'&&turn==='b'&&snapshots.length){const y=snapshots.pop();board=y.board;turn=y.turn;castle=y.castle;ep=y.ep;history=y.history}render();$('#status').textContent=turn==='w'?'White to move':'Black to move'};$('#hint').onclick=()=>{if(gameOver||thinking)return;const ms=legalMoves(board,turn,{castle,ep});if(!ms.length)return;const m=ms[Math.random()*ms.length|0];selected=m.from;legal=[m];render()};$('#mode').onchange=newGame;$('#level').onchange=()=>{};newGame();window.getChessView=()=>({board:clone(board),flipped,selected:selected&&selected.slice(),legal:legal.map(m=>({from:m.from.slice(),to:m.to.slice()})),last:history.length?history[history.length-1].move:null});window.chessTap=(r,c)=>tap(r,c);window.setChessCamera=v=>window.dispatchEvent(new CustomEvent('chess-camera',{detail:Number(v)}));
 </script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 <script type="module">
 try {
  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -200,4 +207,4 @@ try {
  document.getElementById('pieceTheme').addEventListener('change',e=>{const t=e.target.value;if(t==='wood'){mats.white.color.setHex(0xb9814e);mats.black.color.setHex(0x54321f)}else if(t==='porcelain'){mats.white.color.setHex(0xffffff);mats.black.color.setHex(0x283744)}else{mats.white.color.setHex(0xe8edf0);mats.black.color.setHex(0x172b3a)}});
  const animate=()=>{requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)};animate();
 } catch(error){console.error('3D Chess Titans unavailable',error);document.getElementById('threeFallback').hidden=false;}
-</script></body></html></body></html>
+</script></body></html>
