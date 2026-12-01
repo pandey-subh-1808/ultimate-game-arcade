@@ -394,7 +394,7 @@ try {
  function createPiece(p,r,c){const obj=makePiece(p);obj.position.copy(positionOf(r,c));pieces.add(obj);pieceAt.set(keyOf(r,c),obj);return obj}
  let previousBoard=null,previousFlip=null,previousSignature='',coordinates=true;
  function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose()}}
- function animatePiece(obj,to,duration=260){const from=obj.position.clone(),start=performance.now();const lift=.55;function tick(now){const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t);obj.position.set(from.x+(to.x-from.x)*e,from.y+Math.sin(Math.PI*t)*lift*(1-t*.15),from.z+(to.z-from.z)*e);obj.rotation.y=Math.sin(Math.PI*t)*.12;if(t<1)requestAnimationFrame(tick);else{obj.position.copy(to);obj.rotation.y=0}}requestAnimationFrame(tick)}
+ function animatePiece(obj,to,duration=430,onDone){const from=obj.position.clone(),start=performance.now(),lift=.42;function tick(now){const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t);obj.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*t)*lift,from.z+(to.z-from.z)*e);if(t<1)requestAnimationFrame(tick);else{obj.position.copy(to);obj.rotation.set(0,0,0);if(onDone)onDone()}}requestAnimationFrame(tick)}
  function makeLabel(text,x,z,rotation){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,128,128);ctx.fillStyle='#4d5048';ctx.font='bold 62px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,64,64);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(x,.205,z);sprite.scale.set(.24,.24,1);sprite.material.rotation=rotation||0;labels.add(sprite)}
  function buildLabels(){clearGroup(labels);if(!coordinates)return;for(let i=0;i<8;i++){const file=String.fromCharCode(97+i),rank=String(8-i);makeLabel(file,(i-3.5)*1.115,4.53,0);makeLabel(rank,-4.53,(i-3.5)*1.115,0)}}
  function sync(){
@@ -405,22 +405,28 @@ try {
   const old=previousBoard;
   if(old&&!flipChanged&&v.last){
    const from=v.last.from,to=v.last.to,src=keyOf(from[0],from[1]),dst=keyOf(to[0],to[1]);
-   const moved=pieceAt.get(src);
-   if(moved&&old[from[0]][from[1]]!=='.'&&v.board[to[0]][to[1]]!=='.'){
-    const destination=positionOf(v.flipped?7-to[0]:to[0],v.flipped?7-to[1]:to[1]);
-    removePiece(dst);removePiece(src);pieces.add(moved);pieceAt.set(dst,moved);animatePiece(moved,destination,330);
-    if(old[to[0]][to[1]]!=='.'){} 
-    if(Math.abs(from[0]-to[0])===0&&Math.abs(from[1]-to[1])===2){
-     const rookFrom=keyOf(from[0],to[1]>from[1]?7:0),rookTo=keyOf(from[0],to[1]>from[1]?5:3),rook=pieceAt.get(rookFrom);
-     if(rook){pieceAt.delete(rookFrom);pieceAt.set(rookTo,rook);animatePiece(rook,positionOf(v.flipped?7-from[0]:from[0],v.flipped?7-(to[1]>from[1]?5:3):(to[1]>from[1]?5:3)),330)}
-    }
+   const moving=pieceAt.get(src),movingCode=old[from[0]][from[1]],targetCode=v.board[to[0]][to[1]];
+   if(moving&&movingCode!=='.'&&targetCode!=='.'){
+    // Remove a captured piece first, then animate the moving piece into its square.
+    removePiece(dst);
+    pieceAt.delete(src);pieceAt.set(dst,moving);moving.userData.ch=movingCode;
+    const visualR=v.flipped?7-to[0]:to[0],visualC=v.flipped?7-to[1]:to[1],destination=positionOf(visualR,visualC);
+    const promoted=targetCode!==movingCode;
+    animatePiece(moving,destination,460,()=>{
+     if(promoted){removePiece(dst);const promotedPiece=createPiece(targetCode,visualR,visualC);promotedPiece.userData.ch=targetCode}
+    });
+   }else{
+    // Defensive recovery for an interrupted animation or a renderer resync.
+    if(moving)removePiece(src);
+    if(targetCode!=='.'){removePiece(dst);const recovered=createPiece(targetCode,v.flipped?7-to[0]:to[0],v.flipped?7-to[1]:to[1]);recovered.userData.ch=targetCode}
    }
-   if(old[to[0]][to[1]]!=='.'&&old[from[0]][from[1]]!=='.')removePiece(dst);
-   if(old[from[0]][from[1]]!=='.'&&v.board[from[0]][from[1]]==='.')removePiece(src);
-   if(old[from[0]][from[1]]!=='.'&&v.board[to[0]][to[1]]!==old[from[0]][from[1]]&&v.board[to[0]][to[1]]!=='.'){
-    const current=pieceAt.get(dst);if(current){removePiece(dst);createPiece(v.board[to[0]][to[1]],v.flipped?7-to[0]:to[0],v.flipped?7-to[1]:to[1])}
+   // En-passant removes the pawn beside the destination square.
+   if(movingCode.toLowerCase()==='p'&&from[1]!==to[1]&&old[to[0]][to[1]]==='.')removePiece(keyOf(from[0],to[1]));
+   // Castling moves the rook in the same smooth, lifted motion.
+   if(movingCode.toLowerCase()==='k'&&Math.abs(to[1]-from[1])===2){
+    const rookFrom=keyOf(from[0],to[1]>from[1]?7:0),rookTo=keyOf(from[0],to[1]>from[1]?5:3),rook=pieceAt.get(rookFrom);
+    if(rook){pieceAt.delete(rookFrom);pieceAt.set(rookTo,rook);const rr=v.flipped?7-from[0]:from[0],rc=v.flipped?7-(to[1]>from[1]?5:3):(to[1]>from[1]?5:3);animatePiece(rook,positionOf(rr,rc),460)}
    }
-   if(old[from[0]][from[1]]!=='.'&&old[from[0]][from[1]].toLowerCase()==='p'&&from[1]!==to[1]&&old[to[0]][to[1]]==='.')removePiece(keyOf(from[0],to[1]));
   }
   if(flipChanged){for(const k of [...pieceAt.keys()])removePiece(k)}
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
